@@ -506,6 +506,62 @@ select:focus {
   gap: 18px;
 }
 
+.workload-lines {
+  display: grid;
+  gap: 16px;
+}
+
+.workload-line {
+  position: relative;
+  margin: 0;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fbfcf8;
+}
+
+.workload-line legend {
+  padding: 0 8px;
+  color: var(--green);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.workload-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.field-unit {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.remove-line,
+.add-line {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.remove-line {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  min-height: 32px;
+  padding: 0 10px;
+}
+
+.add-line {
+  min-height: 42px;
+  margin-top: 16px;
+  padding: 0 14px;
+}
+
 .process-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -661,8 +717,13 @@ footer p {
     font-size: 36px;
   }
 
-  .field-grid {
+  .field-grid,
+  .workload-grid {
     grid-template-columns: 1fr;
+  }
+
+  .workload-line {
+    padding: 18px;
   }
 
   .process-grid {

@@ -1,13 +1,107 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { getModelsByProvider } from "@/lib/models/catalogue";
+import {
+  workloadSchema,
+  type Provider,
+  type QualityRequirement,
+  type TaskType,
+  type WorkloadLine,
+} from "@/lib/validation/workload";
+
+const STORAGE_KEY = "meterline-workload-v1";
+
+const initialLine: WorkloadLine = {
+  provider: "OpenAI",
+  model: "gpt-6.2-sol",
+  requestsPerMonth: 40000,
+  averageInputTokens: 1800,
+  averageOutputTokens: 220,
+  taskType: "chat",
+  qualityRequirement: "good-enough",
+  repeatedPrefixShare: 0.6,
+  batchEligibleShare: 0,
+};
 
 export default function LandingWorkspace() {
   const [mode, setMode] = useState<"describe" | "details">("describe");
   const [description, setDescription] = useState(
-    "We run a support chatbot on GPT-4o for about 40,000 chats a month.",
+    "We run a support chatbot on GPT-6.2 Sol for about 40,000 chats a month.",
   );
+  const [workloadLines, setWorkloadLines] = useState<WorkloadLine[]>([initialLine]);
+  const [loadedFromStorage, setLoadedFromStorage] = useState(false);
+  const [validationMessage, setValidationMessage] = useState("");
   const analyzerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const restoreTimer = window.setTimeout(() => {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved) as {
+            mode?: "describe" | "details";
+            description?: string;
+            workloadLines?: WorkloadLine[];
+          };
+          const result = workloadSchema.safeParse({ lines: parsed.workloadLines });
+          if (parsed.mode) setMode(parsed.mode);
+          if (typeof parsed.description === "string") setDescription(parsed.description);
+          if (result.success) setWorkloadLines(result.data.lines);
+        } catch {
+          window.localStorage.removeItem(STORAGE_KEY);
+        }
+      }
+      setLoadedFromStorage(true);
+    }, 0);
+
+    return () => window.clearTimeout(restoreTimer);
+  }, []);
+
+  useEffect(() => {
+    if (!loadedFromStorage) return;
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ mode, description, workloadLines }),
+    );
+  }, [mode, description, workloadLines, loadedFromStorage]);
+
+  function updateLine(index: number, patch: Partial<WorkloadLine>) {
+    setWorkloadLines((lines) =>
+      lines.map((line, lineIndex) =>
+        lineIndex === index ? { ...line, ...patch } : line,
+      ),
+    );
+  }
+
+  function changeProvider(index: number, provider: Provider) {
+    const firstModel = getModelsByProvider(provider)[0];
+    updateLine(index, {
+      provider,
+      model: firstModel?.id ?? "",
+    });
+  }
+
+  function addLine() {
+    setWorkloadLines((lines) =>
+      lines.length >= 20 ? lines : [...lines, { ...initialLine }],
+    );
+  }
+
+  function removeLine(index: number) {
+    setWorkloadLines((lines) =>
+      lines.length <= 1 ? lines : lines.filter((_, lineIndex) => lineIndex !== index),
+    );
+  }
+
+  function reviewWorkload() {
+    const result = workloadSchema.safeParse({ lines: workloadLines });
+    if (!result.success) {
+      setValidationMessage("Review the highlighted workload fields before continuing.");
+      return;
+    }
+    setValidationMessage(`${result.data.lines.length} workload line${result.data.lines.length === 1 ? "" : "s"} ready for review.`);
+  }
 
   function focusAnalyzer() {
     analyzerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -152,51 +246,142 @@ export default function LandingWorkspace() {
                 />
                 <div className="form-footer">
                   <span>{description.length}/2,000 characters</span>
-                  <button className="primary-button compact" type="button">
+                  <button className="primary-button compact" type="button" onClick={reviewWorkload}>
                     Review workload <span aria-hidden="true">→</span>
                   </button>
                 </div>
               </div>
             ) : (
               <div className="details-panel">
-                <div className="field-grid">
-                  <label>
-                    Provider
-                    <select defaultValue="OpenAI">
-                      <option>OpenAI</option>
-                      <option>Anthropic</option>
-                      <option>Google Gemini</option>
-                      <option>Mistral</option>
-                      <option>DeepSeek</option>
-                      <option>Groq</option>
-                    </select>
-                  </label>
-                  <label>
-                    Model
-                    <select defaultValue="GPT-4o">
-                      <option>GPT-4o</option>
-                      <option>GPT-4o mini</option>
-                    </select>
-                  </label>
-                  <label>
-                    Requests / month
-                    <input type="number" defaultValue="40000" min="1" />
-                  </label>
-                  <label>
-                    Task type
-                    <select defaultValue="chat">
-                      <option value="chat">Chat</option>
-                      <option value="classification">Classification / extraction</option>
-                      <option value="summarisation">Summarisation</option>
-                      <option value="code">Code generation</option>
-                      <option value="rag">RAG / Q&amp;A</option>
-                      <option value="agents">Agentic / multi-step</option>
-                    </select>
-                  </label>
+                <div className="workload-lines">
+                  {workloadLines.map((line, index) => {
+                    const providerModels = getModelsByProvider(line.provider);
+                    return (
+                      <fieldset className="workload-line" key={`${index}-${line.provider}`}>
+                        <legend>Workload line {index + 1}</legend>
+                        {workloadLines.length > 1 && (
+                          <button
+                            className="remove-line"
+                            type="button"
+                            onClick={() => removeLine(index)}
+                            aria-label={`Remove workload line ${index + 1}`}
+                          >
+                            Remove
+                          </button>
+                        )}
+                        <div className="field-grid workload-grid">
+                          <label>
+                            Provider
+                            <select
+                              value={line.provider}
+                              onChange={(event) => changeProvider(index, event.target.value as Provider)}
+                            >
+                              {["OpenAI", "Anthropic", "Google Gemini", "Mistral", "DeepSeek", "Together"].map((provider) => (
+                                <option key={provider} value={provider}>{provider}</option>
+                              ))}
+                            </select>
+                          </label>
+                          <label>
+                            Model
+                            <select
+                              value={line.model}
+                              onChange={(event) => updateLine(index, { model: event.target.value })}
+                            >
+                              {providerModels.map((model) => (
+                                <option key={model.id} value={model.id}>{model.name}</option>
+                              ))}
+                            </select>
+                          </label>
+                          <label>
+                            Requests / month
+                            <input
+                              type="number"
+                              value={line.requestsPerMonth}
+                              min="1"
+                              max="1000000000"
+                              onChange={(event) => updateLine(index, { requestsPerMonth: Number(event.target.value) })}
+                            />
+                          </label>
+                          <label>
+                            Average input tokens
+                            <input
+                              type="number"
+                              value={line.averageInputTokens}
+                              min="0"
+                              max="1000000"
+                              onChange={(event) => updateLine(index, { averageInputTokens: Number(event.target.value) })}
+                            />
+                          </label>
+                          <label>
+                            Average output tokens
+                            <input
+                              type="number"
+                              value={line.averageOutputTokens}
+                              min="0"
+                              max="1000000"
+                              onChange={(event) => updateLine(index, { averageOutputTokens: Number(event.target.value) })}
+                            />
+                          </label>
+                          <label>
+                            Task type
+                            <select
+                              value={line.taskType}
+                              onChange={(event) => updateLine(index, { taskType: event.target.value as TaskType })}
+                            >
+                              <option value="chat">Chat</option>
+                              <option value="classification">Classification / extraction</option>
+                              <option value="summarisation">Summarisation</option>
+                              <option value="code">Code generation</option>
+                              <option value="rag">RAG / Q&amp;A</option>
+                              <option value="agents">Agentic / multi-step</option>
+                            </select>
+                          </label>
+                          <label>
+                            Quality requirement
+                            <select
+                              value={line.qualityRequirement}
+                              onChange={(event) => updateLine(index, { qualityRequirement: event.target.value as QualityRequirement })}
+                            >
+                              <option value="must-stay-frontier">Must stay frontier</option>
+                              <option value="good-enough">Good enough is fine</option>
+                              <option value="cheapest">Cheapest that works</option>
+                            </select>
+                          </label>
+                          <label>
+                            Repeated prefix share
+                            <input
+                              type="number"
+                              value={line.repeatedPrefixShare * 100}
+                              min="0"
+                              max="100"
+                              onChange={(event) => updateLine(index, { repeatedPrefixShare: Number(event.target.value) / 100 })}
+                            />
+                            <span className="field-unit">Percent of input</span>
+                          </label>
+                          <label>
+                            Batch-eligible share
+                            <input
+                              type="number"
+                              value={line.batchEligibleShare * 100}
+                              min="0"
+                              max="100"
+                              onChange={(event) => updateLine(index, { batchEligibleShare: Number(event.target.value) / 100 })}
+                            />
+                            <span className="field-unit">Percent that can wait 24 hours</span>
+                          </label>
+                        </div>
+                      </fieldset>
+                    );
+                  })}
                 </div>
+                {workloadLines.length < 20 && (
+                  <button className="add-line" type="button" onClick={addLine}>
+                    + Add workload line
+                  </button>
+                )}
                 <div className="form-footer">
-                  <span>No account needed</span>
-                  <button className="primary-button compact" type="button">
+                  <span role="status">{validationMessage || "No account needed"}</span>
+                  <button className="primary-button compact" type="button" onClick={reviewWorkload}>
                     Review workload <span aria-hidden="true">→</span>
                   </button>
                 </div>
