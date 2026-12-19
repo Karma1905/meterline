@@ -389,6 +389,302 @@ footer {
   font-size: 14px;
 }
 
+.results-section {
+  scroll-margin-top: 24px;
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto 80px;
+  padding: 64px 0 0;
+  border-top: 1px solid rgba(23, 26, 24, 0.12);
+}
+
+.results-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.results-heading h2,
+.results-subheading h3 {
+  margin: 8px 0 0;
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: 0;
+}
+
+.results-heading h2 {
+  font-size: 42px;
+}
+
+.results-subheading h3 {
+  font-size: 28px;
+}
+
+.edit-button,
+.secondary-button {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--ink);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.headline-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.headline-grid article {
+  min-height: 158px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px;
+}
+
+.headline-grid article + article {
+  border-left: 1px solid var(--line);
+}
+
+.headline-grid p {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.headline-grid strong {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: clamp(26px, 3vw, 38px);
+}
+
+.headline-grid .savings-headline {
+  background: #edf5db;
+}
+
+.savings-headline span {
+  margin-top: 8px;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.low-savings-callout,
+.high-savings-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 18px;
+  padding: 20px 22px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+}
+
+.low-savings-callout {
+  background: #fff8dc;
+}
+
+.low-savings-callout p,
+.high-savings-callout p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.high-savings-callout {
+  background: var(--green-bright);
+}
+
+.high-savings-callout strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 20px;
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.75fr);
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.line-results,
+.lever-panel {
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.results-subheading {
+  padding: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.line-result {
+  padding: 22px;
+}
+
+.line-result + .line-result {
+  border-top: 1px solid var(--line);
+}
+
+.line-result-top,
+.model-change,
+.option-row,
+.capacity-row div,
+.lever-row > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.line-result-top p {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.line-result-top h4 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.line-result-top > strong {
+  color: var(--green);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 13px;
+}
+
+.model-change {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fbfcf8;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.change-arrow {
+  color: var(--green);
+}
+
+.line-reason {
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.option-table {
+  border-top: 1px solid var(--line);
+}
+
+.option-row {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.option-row > div {
+  min-width: 0;
+}
+
+.option-row > div:last-child {
+  max-width: 60%;
+  text-align: right;
+}
+
+.option-row strong,
+.option-row span {
+  display: block;
+}
+
+.option-row span {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.lever-panel {
+  align-self: start;
+}
+
+.lever-chart {
+  display: grid;
+  gap: 18px;
+  padding: 22px;
+}
+
+.lever-row {
+  display: grid;
+  gap: 8px;
+}
+
+.lever-row > div:first-child span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.lever-track {
+  height: 9px;
+  background: #edf0e8;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.lever-track span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.lever-downgrade { background: #ed9a78; }
+.lever-caching { background: #efd86e; }
+.lever-batch { background: #77a98a; }
+.lever-routing { background: #4d7da8; }
+
+.capacity-row {
+  padding: 20px 22px;
+  border-top: 1px solid var(--line);
+  background: #edf5db;
+}
+
+.capacity-row strong {
+  font-family: var(--font-geist-mono), monospace;
+}
+
+.capacity-row p,
+.assumption-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.method-note {
+  padding: 18px 22px;
+  border-top: 1px solid var(--line);
+}
+
+.method-note p {
+  margin: 5px 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.assumption-note {
+  padding: 0 22px 22px;
+}
+
 .analyzer-section,
 .how-section {
   scroll-margin-top: 24px;
@@ -536,6 +832,17 @@ select:focus {
   color: var(--muted);
   font-size: 10px;
   font-weight: 500;
+}
+
+.inferred-summary,
+.inferred-tag {
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.inferred-summary {
+  margin: 8px 0 14px;
 }
 
 .remove-line,
@@ -743,6 +1050,40 @@ footer p {
 
   .process-grid h3 {
     margin-top: 26px;
+  }
+
+  .results-section {
+    width: min(100% - 32px, 1180px);
+  }
+
+  .results-heading,
+  .low-savings-callout,
+  .high-savings-callout {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .results-heading h2 {
+    font-size: 36px;
+  }
+
+  .headline-grid,
+  .results-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .headline-grid article + article {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .model-change {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .change-arrow {
+    transform: rotate(90deg);
   }
 
   .sources-section {

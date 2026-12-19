@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getModelsByProvider } from "@/lib/models/catalogue";
+import { calculateCostReport, type CostReport } from "@/lib/cost-engine/engine";
+import ResultsPanel from "@/components/ResultsPanel";
 import {
   workloadSchema,
   type Provider,
@@ -32,6 +34,9 @@ export default function LandingWorkspace() {
   const [workloadLines, setWorkloadLines] = useState<WorkloadLine[]>([initialLine]);
   const [loadedFromStorage, setLoadedFromStorage] = useState(false);
   const [validationMessage, setValidationMessage] = useState("");
+  const [intakeLoading, setIntakeLoading] = useState(false);
+  const [intakeMessage, setIntakeMessage] = useState("");
+  const [costReport, setCostReport] = useState<CostReport | null>(null);
   const analyzerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -68,9 +73,14 @@ export default function LandingWorkspace() {
 
   function updateLine(index: number, patch: Partial<WorkloadLine>) {
     setWorkloadLines((lines) =>
-      lines.map((line, lineIndex) =>
-        lineIndex === index ? { ...line, ...patch } : line,
-      ),
+      lines.map((line, lineIndex) => {
+        if (lineIndex !== index) return line;
+        const changedFields = Object.keys(patch) as Array<keyof WorkloadLine>;
+        const inferredFields = line.inferredFields?.filter(
+          (field) => !changedFields.includes(field),
+        );
+        return { ...line, ...patch, inferredFields };
+      }),
     );
   }
 
@@ -94,13 +104,62 @@ export default function LandingWorkspace() {
     );
   }
 
+  async function analyzeDescription() {
+    const trimmed = description.trim();
+    if (trimmed.length < 10) {
+      setIntakeMessage("Add at least 10 characters so the workload can be extracted.");
+      return;
+    }
+
+    setIntakeLoading(true);
+    setIntakeMessage("");
+
+    try {
+      const response = await fetch("/api/intake", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ description: trimmed }),
+      });
+      const result = await response.json() as {
+        lines?: WorkloadLine[];
+        error?: string;
+      };
+
+      if (!response.ok || !result.lines) {
+        setIntakeMessage(result.error ?? "AI extraction is unavailable. Use manual entry instead.");
+        setMode("details");
+        return;
+      }
+
+      const parsed = workloadSchema.safeParse({ lines: result.lines });
+      if (!parsed.success) {
+        setIntakeMessage("The extracted workload failed validation. Use manual entry instead.");
+        setMode("details");
+        return;
+      }
+
+      setWorkloadLines(parsed.data.lines);
+      setMode("details");
+      setIntakeMessage("Workload extracted. Review inferred fields before continuing.");
+    } catch {
+      setIntakeMessage("The AI request timed out or could not reach the server. Use manual entry instead.");
+      setMode("details");
+    } finally {
+      setIntakeLoading(false);
+    }
+  }
+
   function reviewWorkload() {
     const result = workloadSchema.safeParse({ lines: workloadLines });
     if (!result.success) {
       setValidationMessage("Review the highlighted workload fields before continuing.");
       return;
     }
+    setCostReport(calculateCostReport(result.data.lines));
     setValidationMessage(`${result.data.lines.length} workload line${result.data.lines.length === 1 ? "" : "s"} ready for review.`);
+    window.setTimeout(() => {
+      document.getElementById("results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 0);
   }
 
   function focusAnalyzer() {
@@ -245,9 +304,14 @@ export default function LandingWorkspace() {
                   rows={5}
                 />
                 <div className="form-footer">
-                  <span>{description.length}/2,000 characters</span>
-                  <button className="primary-button compact" type="button" onClick={reviewWorkload}>
-                    Review workload <span aria-hidden="true">→</span>
+                  <span role="status">{intakeMessage || `${description.length}/2,000 characters`}</span>
+                  <button
+                    className="primary-button compact"
+                    type="button"
+                    onClick={analyzeDescription}
+                    disabled={intakeLoading}
+                  >
+                    {intakeLoading ? "Extracting..." : "Review workload"} <span aria-hidden="true">→</span>
                   </button>
                 </div>
               </div>
@@ -258,7 +322,15 @@ export default function LandingWorkspace() {
                     const providerModels = getModelsByProvider(line.provider);
                     return (
                       <fieldset className="workload-line" key={`${index}-${line.provider}`}>
-                        <legend>Workload line {index + 1}</legend>
+                        <legend>
+                          Workload line {index + 1}
+                          {line.inferredFields?.length ? " — inferred values" : ""}
+                        </legend>
+                        {line.inferredFields?.length ? (
+                          <p className="inferred-summary">
+                            Inferred: {line.inferredFields.join(", ")}
+                          </p>
+                        ) : null}
                         {workloadLines.length > 1 && (
                           <button
                             className="remove-line"
@@ -356,6 +428,9 @@ export default function LandingWorkspace() {
                               max="100"
                               onChange={(event) => updateLine(index, { repeatedPrefixShare: Number(event.target.value) / 100 })}
                             />
+                            {line.inferredFields?.includes("repeatedPrefixShare") && (
+                              <span className="inferred-tag">Inferred</span>
+                            )}
                             <span className="field-unit">Percent of input</span>
                           </label>
                           <label>
@@ -367,6 +442,9 @@ export default function LandingWorkspace() {
                               max="100"
                               onChange={(event) => updateLine(index, { batchEligibleShare: Number(event.target.value) / 100 })}
                             />
+                            {line.inferredFields?.includes("batchEligibleShare") && (
+                              <span className="inferred-tag">Inferred</span>
+                            )}
                             <span className="field-unit">Percent that can wait 24 hours</span>
                           </label>
                         </div>
@@ -389,6 +467,8 @@ export default function LandingWorkspace() {
             )}
           </div>
         </section>
+
+        {costReport ? <ResultsPanel report={costReport} /> : null}
 
         <section className="how-section" id="how-it-works">
           <div className="section-heading">

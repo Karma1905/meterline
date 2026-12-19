@@ -1,0 +1,155 @@
+import type { CostReport } from "@/lib/cost-engine/engine";
+
+function formatCurrency(value: number): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: value < 100 ? 2 : 0,
+  }).format(value);
+}
+
+export default function ResultsPanel({ report }: { report: CostReport }) {
+  const leverData = [
+    { label: "Downgrade", value: report.downgradeSavings, className: "lever-downgrade" },
+    { label: "Caching", value: report.cachingSavings, className: "lever-caching" },
+    { label: "Batch", value: report.batchSavings, className: "lever-batch" },
+    { label: "Routing", value: report.routingSavings, className: "lever-routing" },
+  ];
+  const maxLever = Math.max(...leverData.map((lever) => lever.value), 1);
+  const isLowSavings = report.monthlySavings < 50;
+
+  return (
+    <section className="results-section" id="results" aria-labelledby="results-title">
+      <div className="results-heading">
+        <div>
+          <p className="eyebrow">YOUR COST PLAN</p>
+          <h2 id="results-title">Where your LLM spend can move</h2>
+        </div>
+        <button className="edit-button" type="button" onClick={() => document.getElementById("analyzer")?.scrollIntoView({ behavior: "smooth" })}>
+          Edit workload
+        </button>
+      </div>
+
+      <div className="headline-grid" aria-label="Cost summary">
+        <article>
+          <p>Current monthly spend</p>
+          <strong>{formatCurrency(report.currentMonthlyCost)}</strong>
+        </article>
+        <article>
+          <p>Optimised monthly spend</p>
+          <strong>{formatCurrency(report.optimisedMonthlyCost)}</strong>
+        </article>
+        <article className="savings-headline">
+          <p>Estimated annual savings</p>
+          <strong>{formatCurrency(report.annualSavings)}</strong>
+          <span>{formatCurrency(report.monthlySavings)} / month</span>
+        </article>
+      </div>
+
+      {isLowSavings ? (
+        <aside className="low-savings-callout">
+          <strong>No inflated savings here.</strong>
+          <p>
+            This setup has less than $50 in estimated monthly savings. Sign up to be told when provider prices move for your stack.
+          </p>
+          <button type="button" className="secondary-button">Tell me when prices drop</button>
+        </aside>
+      ) : report.monthlySavings > 1000 ? (
+        <aside className="high-savings-callout">
+          <div>
+            <p className="eyebrow">METERLINE CAPACITY</p>
+            <strong>Capture more of this $1,000+ monthly saving.</strong>
+          </div>
+          <button type="button" className="primary-button compact">Book a capacity call</button>
+        </aside>
+      ) : null}
+
+      <div className="results-grid">
+        <div className="line-results">
+          <div className="results-subheading">
+            <p className="eyebrow">WORKLOAD BREAKDOWN</p>
+            <h3>Per-line plan</h3>
+          </div>
+          {report.lines.map((line) => (
+            <article className="line-result" key={line.lineIndex}>
+              <div className="line-result-top">
+                <div>
+                  <p>Line {line.lineIndex + 1}</p>
+                  <h4>{line.currentModel}</h4>
+                </div>
+                <strong>{formatCurrency(line.monthlySavings)} saved</strong>
+              </div>
+              <div className="model-change">
+                <span>{formatCurrency(line.currentCost)} / month</span>
+                <span className="change-arrow" aria-hidden="true">→</span>
+                <span>{line.recommendedModel}</span>
+              </div>
+              <p className="line-reason">{line.reason}</p>
+
+              <div className="option-table" aria-label={`Top model options for line ${line.lineIndex + 1}`}>
+                {line.topOptions.map((option) => (
+                  <div className="option-row" key={option.model.id}>
+                    <div>
+                      <strong>{option.model.name}</strong>
+                      <span>{option.qualityTier}</span>
+                    </div>
+                    <div>
+                      <strong>{formatCurrency(option.monthlyCost)}</strong>
+                      <span>{option.tradeOff}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <aside className="lever-panel">
+          <div className="results-subheading">
+            <p className="eyebrow">SAVINGS SOURCES</p>
+            <h3>What moved the price</h3>
+          </div>
+          <div className="lever-chart" aria-label="Savings contribution chart">
+            {leverData.map((lever) => (
+              <div className="lever-row" key={lever.label}>
+                <div>
+                  <span>{lever.label}</span>
+                  <strong>{formatCurrency(lever.value)}</strong>
+                </div>
+                <div className="lever-track">
+                  <span
+                    className={lever.className}
+                    style={{ width: `${lever.value === 0 ? 0 : Math.max(6, (lever.value / maxLever) * 100)}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="capacity-row">
+            <div>
+              <span>Committed capacity</span>
+              <strong>{formatCurrency(report.capacitySavings)}</strong>
+            </div>
+            <p>
+              A flat 20% Meterline discount estimate applied after cache, batch, routing, and downgrade logic.
+            </p>
+          </div>
+
+          <div className="method-note">
+            <strong>Lever order</strong>
+            <p>1. Downgrade</p>
+            <p>2. Prompt cache</p>
+            <p>3. Batch pricing</p>
+            <p>4. 30% routing split</p>
+            <p>5. 20% capacity discount</p>
+          </div>
+
+          <p className="assumption-note">
+            {report.assumptions.routingSplit}
+          </p>
+        </aside>
+      </div>
+    </section>
+  );
+}

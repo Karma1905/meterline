@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { parseIntakeJson } from "../lib/validation/intake";
 import {
   plainEnglishIntakeSchema,
   workloadLineSchema,
@@ -98,5 +99,54 @@ describe("workload validation", () => {
         description: "A support chatbot handling 40,000 chats each month.",
       }).success,
     ).toBe(true);
+  });
+});
+
+describe("LLM intake output validation", () => {
+  it("accepts valid structured LLM JSON", () => {
+    const parsed = parseIntakeJson(
+      JSON.stringify({
+        lines: [
+          {
+            provider: "OpenAI",
+            model: "gpt-6.2-sol",
+            requestsPerMonth: 40000,
+            averageInputTokens: 1800,
+            averageOutputTokens: 220,
+            taskType: "chat",
+            qualityRequirement: "good-enough",
+            repeatedPrefixShare: 0.6,
+            batchEligibleShare: 0,
+            inferredFields: ["model", "requestsPerMonth", "averageInputTokens"],
+          },
+        ],
+      }),
+    );
+
+    expect(parsed.lines).toHaveLength(1);
+    expect(parsed.lines[0].inferredFields).toContain("model");
+  });
+
+  it("rejects invalid JSON and invalid workload fields", () => {
+    expect(() => parseIntakeJson("not json")).toThrow("invalid JSON");
+    expect(() =>
+      parseIntakeJson(
+        JSON.stringify({
+          lines: [
+            {
+              provider: "OpenAI",
+              model: "gpt-6.2-sol",
+              requestsPerMonth: -1,
+              averageInputTokens: 1800,
+              averageOutputTokens: 220,
+              taskType: "chat",
+              qualityRequirement: "good-enough",
+              repeatedPrefixShare: 1.5,
+              batchEligibleShare: 0,
+            },
+          ],
+        }),
+      ),
+    ).toThrow("schema validation");
   });
 });
