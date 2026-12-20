@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import type { CostReport } from "@/lib/cost-engine/engine";
 
 function formatCurrency(value: number): string {
@@ -17,6 +20,50 @@ export default function ResultsPanel({ report }: { report: CostReport }) {
   ];
   const maxLever = Math.max(...leverData.map((lever) => lever.value), 1);
   const isLowSavings = report.monthlySavings < 50;
+  const [email, setEmail] = useState("");
+  const [companyName, setCompanyName] = useState("");
+  const [role, setRole] = useState("");
+  const [monthlySpendBand, setMonthlySpendBand] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
+  const [publicUrl, setPublicUrl] = useState("");
+
+  async function saveReport() {
+    setSaving(true);
+    setSaveMessage("");
+
+    try {
+      const response = await fetch("/api/reports", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          action: "save_report",
+          report,
+          lead: {
+            email,
+            companyName,
+            role,
+            monthlyLlmSpendBand: monthlySpendBand,
+          },
+        }),
+      });
+      const result = await response.json() as { publicUrl?: string; emailSent?: boolean; error?: string };
+
+      if (!response.ok || !result.publicUrl) {
+        setSaveMessage(result.error ?? "The report could not be saved.");
+        return;
+      }
+
+      setPublicUrl(result.publicUrl);
+      setSaveMessage(result.emailSent
+        ? "Report saved and emailed."
+        : "Report saved. Email delivery is not configured yet.");
+    } catch {
+      setSaveMessage("The report could not be saved. Check your connection and try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <section className="results-section" id="results" aria-labelledby="results-title">
@@ -45,6 +92,69 @@ export default function ResultsPanel({ report }: { report: CostReport }) {
           <span>{formatCurrency(report.monthlySavings)} / month</span>
         </article>
       </div>
+
+      <section className="save-report-panel" aria-labelledby="save-report-title">
+        <div>
+          <p className="eyebrow">SAVE THIS REPORT</p>
+          <h3 id="save-report-title">Email me the result</h3>
+        </div>
+        <div className="lead-form">
+          <label>
+            Work email
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="you@company.com"
+              maxLength={254}
+              required
+            />
+          </label>
+          <label>
+            Company <span>(optional)</span>
+            <input
+              value={companyName}
+              onChange={(event) => setCompanyName(event.target.value)}
+              maxLength={160}
+              placeholder="Company name"
+            />
+          </label>
+          <label>
+            Role <span>(optional)</span>
+            <input
+              value={role}
+              onChange={(event) => setRole(event.target.value)}
+              maxLength={160}
+              placeholder="Engineering lead"
+            />
+          </label>
+          <label>
+            Monthly LLM spend <span>(optional)</span>
+            <select
+              value={monthlySpendBand}
+              onChange={(event) => setMonthlySpendBand(event.target.value)}
+            >
+              <option value="">Select a range</option>
+              <option value="under-100">Under $100</option>
+              <option value="100-500">$100-$500</option>
+              <option value="500-1000">$500-$1,000</option>
+              <option value="1000-5000">$1,000-$5,000</option>
+              <option value="5000-plus">$5,000+</option>
+            </select>
+          </label>
+        </div>
+        <div className="save-report-actions">
+          <button className="primary-button compact" type="button" onClick={saveReport} disabled={saving}>
+            {saving ? "Saving..." : "Save and email report"}
+          </button>
+          {publicUrl ? (
+            <a className="share-link" href={publicUrl} target="_blank" rel="noreferrer">
+              Open public report
+            </a>
+          ) : null}
+        </div>
+        <p className="save-status" role="status">{saveMessage}</p>
+      </section>
 
       {isLowSavings ? (
         <aside className="low-savings-callout">

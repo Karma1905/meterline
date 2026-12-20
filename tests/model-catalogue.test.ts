@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { parseIntakeJson } from "../lib/validation/intake";
 import {
+  leadSchema,
+  publicReportSchema,
+  saveReportSchema,
+} from "../lib/validation/report";
+import {
   plainEnglishIntakeSchema,
   workloadLineSchema,
   workloadSchema,
@@ -97,6 +102,53 @@ describe("workload validation", () => {
     expect(
       plainEnglishIntakeSchema.safeParse({
         description: "A support chatbot handling 40,000 chats each month.",
+      }).success,
+    ).toBe(true);
+  });
+});
+
+describe("saved report and lead validation", () => {
+  const validReport = {
+    currentMonthlyCost: 232,
+    optimisedMonthlyCost: 11.04,
+    monthlySavings: 220.96,
+    annualSavings: 2651.52,
+    lines: [],
+    downgradeSavings: 216,
+    cachingSavings: 0,
+    batchSavings: 0,
+    routingSavings: 2.28,
+    capacitySavings: 2.76,
+    assumptions: {
+      routingSplit: "30% easy traffic; 70% retained traffic",
+      capacityDiscount: 0.2,
+    },
+  };
+
+  it("accepts a valid public report and lead", () => {
+    expect(publicReportSchema.safeParse(validReport).success).toBe(true);
+    expect(
+      leadSchema.safeParse({
+        email: "engineer@example.com",
+        companyName: "Example Co",
+      }).success,
+    ).toBe(true);
+  });
+
+  it("rejects invalid email and negative savings", () => {
+    expect(leadSchema.safeParse({ email: "not-an-email" }).success).toBe(false);
+    expect(
+      publicReportSchema.safeParse({ ...validReport, monthlySavings: -1 })
+        .success,
+    ).toBe(false);
+  });
+
+  it("accepts the complete save-report payload", () => {
+    expect(
+      saveReportSchema.safeParse({
+        action: "save_report",
+        report: validReport,
+        lead: { email: "engineer@example.com", role: "Engineering lead" },
       }).success,
     ).toBe(true);
   });
