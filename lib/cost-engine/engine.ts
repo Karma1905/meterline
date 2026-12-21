@@ -5,6 +5,7 @@ import {
   type ModelCatalogueEntry,
 } from "../models/catalogue";
 import type { WorkloadLine } from "../validation/workload";
+import { getModelTierForTask } from "../models/task-tiers";
 
 export interface ModelOption {
   model: ModelCatalogueEntry;
@@ -72,15 +73,25 @@ export function calculateStandardCost(
 }
 
 function allowedTiers(line: WorkloadLine): ModelCatalogueEntry["tier"][] {
-  if (line.qualityRequirement === "must-stay-frontier") return ["frontier"];
-  if (line.qualityRequirement === "good-enough")
-    return ["frontier", "mid-tier"];
-  return ["frontier", "mid-tier", "small"];
+  const taskAllowed = new Set(
+    MODEL_CATALOGUE.map((model) => getModelTierForTask(model, line.taskType))
+      .filter((tier): tier is ModelCatalogueEntry["tier"] => Boolean(tier)),
+  );
+  if (line.qualityRequirement === "must-stay-frontier") {
+    return taskAllowed.has("frontier") ? ["frontier"] : [];
+  }
+  if (line.qualityRequirement === "good-enough") {
+    return ["frontier", "mid-tier"].filter((tier) => taskAllowed.has(tier as ModelCatalogueEntry["tier"])) as ModelCatalogueEntry["tier"][];
+  }
+  return ["frontier", "mid-tier", "small"].filter((tier) => taskAllowed.has(tier as ModelCatalogueEntry["tier"])) as ModelCatalogueEntry["tier"][];
 }
 
 function allowedModels(line: WorkloadLine): ModelCatalogueEntry[] {
   const tiers = allowedTiers(line);
-  return MODEL_CATALOGUE.filter((model) => tiers.includes(model.tier));
+  return MODEL_CATALOGUE.filter((model) => {
+    const taskTier = getModelTierForTask(model, line.taskType);
+    return taskTier !== undefined && tiers.includes(taskTier);
+  });
 }
 
 export function getCheapestQualifyingModel(

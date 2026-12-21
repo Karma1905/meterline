@@ -182,7 +182,7 @@ export const MODEL_CATALOGUE: readonly ModelCatalogueEntry[] = [
     id: "mistral-large-4",
     name: "Mistral Large 4",
     provider: "Mistral",
-    tier: "frontier",
+    tier: "mid-tier",
     price: {
       inputPerMillion: 0.7,
       outputPerMillion: 2.1,

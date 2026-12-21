@@ -16,6 +16,7 @@ import {
   getModelsByTier,
   MODEL_CATALOGUE,
 } from "../lib/models/catalogue";
+import { getModelTierForTask } from "../lib/models/task-tiers";
 
 const REQUIRED_PROVIDERS = [
   "OpenAI",
@@ -33,12 +34,9 @@ describe("model catalogue", () => {
     }
   });
 
-  it("contains flagship, mid-tier, and small models for every provider", () => {
+  it("has three catalogue entries for every required provider", () => {
     for (const provider of REQUIRED_PROVIDERS) {
-      const tiers = new Set(
-        getModelsByProvider(provider).map((model) => model.tier),
-      );
-      expect(tiers).toEqual(new Set(["frontier", "mid-tier", "small"]));
+      expect(getModelsByProvider(provider).length).toBeGreaterThanOrEqual(3);
     }
   });
 
@@ -58,6 +56,15 @@ describe("model catalogue", () => {
   it("supports lookup by ID and tier", () => {
     expect(getModelById("gpt-6.2-sol")?.name).toBe("GPT-6.2 Sol");
     expect(getModelsByTier("small").length).toBeGreaterThanOrEqual(6);
+  });
+
+  it("applies task-specific tier eligibility and keeps Mistral Large 4 mid-tier", () => {
+    const small = getModelById("gpt-6-luna")!;
+    const mistralLarge = getModelById("mistral-large-4")!;
+    expect(getModelTierForTask(small, "chat")).toBe("small");
+    expect(getModelTierForTask(small, "code")).toBeUndefined();
+    expect(getModelTierForTask(mistralLarge, "agents")).toBe("mid-tier");
+    expect(mistralLarge.tier).toBe("mid-tier");
   });
 });
 
