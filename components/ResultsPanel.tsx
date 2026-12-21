@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { CostReport } from "@/lib/cost-engine/engine";
+import type { WorkloadLine } from "@/lib/validation/workload";
 
 function formatCurrency(value: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -11,7 +12,7 @@ function formatCurrency(value: number): string {
   }).format(value);
 }
 
-export default function ResultsPanel({ report }: { report: CostReport }) {
+export default function ResultsPanel({ report, workloadLines }: { report: CostReport; workloadLines: WorkloadLine[] }) {
   const leverData = [
     { label: "Downgrade", value: report.downgradeSavings, className: "lever-downgrade" },
     { label: "Routing", value: report.routingSavings, className: "lever-routing" },
@@ -38,7 +39,7 @@ export default function ResultsPanel({ report }: { report: CostReport }) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           action: "save_report",
-          report,
+          workloadLines,
           lead: {
             email,
             companyName,

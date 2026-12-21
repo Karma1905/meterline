@@ -137,6 +137,19 @@ describe("saved report and lead validation", () => {
     monthlySavings: 220.96,
     annualSavings: 2651.52,
     lines: [],
+    workloadLines: [
+      {
+        provider: "OpenAI",
+        model: "gpt-6.2-sol",
+        requestsPerMonth: 40000,
+        averageInputTokens: 1800,
+        averageOutputTokens: 220,
+        taskType: "chat",
+        qualityRequirement: "good-enough",
+        repeatedPrefixShare: 0.6,
+        batchEligibleShare: 0,
+      },
+    ],
     downgradeSavings: 216,
     cachingSavings: 0,
     batchSavings: 0,
@@ -170,10 +183,33 @@ describe("saved report and lead validation", () => {
     expect(
       saveReportSchema.safeParse({
         action: "save_report",
-        report: validReport,
+        workloadLines: validReport.workloadLines,
         lead: { email: "engineer@example.com", role: "Engineering lead" },
       }).success,
     ).toBe(true);
+  });
+
+  it("rejects client-sent calculated report totals", () => {
+    expect(
+      saveReportSchema.safeParse({
+        action: "save_report",
+        workloadLines: [
+          {
+            provider: "OpenAI",
+            model: "gpt-6.2-sol",
+            requestsPerMonth: 1,
+            averageInputTokens: 1,
+            averageOutputTokens: 1,
+            taskType: "chat",
+            qualityRequirement: "good-enough",
+            repeatedPrefixShare: 0,
+            batchEligibleShare: 0,
+          },
+        ],
+        report: { monthlySavings: 999999 },
+        lead: { email: "engineer@example.com" },
+      }).success,
+    ).toBe(false);
   });
 });
 

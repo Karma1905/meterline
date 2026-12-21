@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { workloadLineSchema } from "./workload";
 
 export const publicReportSchema = z.object({
   currentMonthlyCost: z.number().finite().nonnegative(),
@@ -6,6 +7,7 @@ export const publicReportSchema = z.object({
   monthlySavings: z.number().finite().nonnegative(),
   annualSavings: z.number().finite().nonnegative(),
   lines: z.array(z.unknown()).max(20),
+  workloadLines: z.array(workloadLineSchema).min(1).max(20),
   downgradeSavings: z.number().finite().nonnegative(),
   cachingSavings: z.number().finite().nonnegative(),
   batchSavings: z.number().finite().nonnegative(),
@@ -29,9 +31,9 @@ export const leadSchema = z.object({
 
 export const saveReportSchema = z.object({
   action: z.literal("save_report"),
-  report: publicReportSchema,
+  workloadLines: z.array(workloadLineSchema).min(1).max(20),
   lead: leadSchema,
-});
+}).strict();
 
 export type PublicReport = z.infer<typeof publicReportSchema>;
 export type Lead = z.infer<typeof leadSchema>;

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { Resend } from "resend";
+import { calculateCostReport } from "@/lib/cost-engine/engine";
 import { createLead, createStoredReport } from "@/lib/storage/reports";
 import { saveReportSchema } from "@/lib/validation/report";
 
@@ -55,8 +56,12 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    const report = {
+      ...calculateCostReport(input.data.workloadLines),
+      workloadLines: input.data.workloadLines,
+    };
     const publicId = randomUUID();
-    await createStoredReport(publicId, input.data.report);
+    await createStoredReport(publicId, report);
     await createLead(publicId, {
       email: input.data.lead.email,
       companyName: input.data.lead.companyName,
@@ -74,12 +79,12 @@ export async function POST(request: NextRequest) {
       await resend.emails.send({
         from: process.env.REPORT_EMAIL_FROM,
         to: input.data.lead.email,
-        subject: `Your Costwise report: ${input.data.report.monthlySavings.toLocaleString("en-US", { style: "currency", currency: "USD" })}/month potential savings`,
+        subject: `Your Costwise report: ${report.monthlySavings.toLocaleString("en-US", { style: "currency", currency: "USD" })}/month potential savings`,
         html: `
           <div style="font-family:Arial,sans-serif;max-width:600px;color:#171a18">
             <h1>Your LLM cost report</h1>
-            <p>Estimated current spend: <strong>${input.data.report.currentMonthlyCost.toLocaleString("en-US", { style: "currency", currency: "USD" })}</strong> per month</p>
-            <p>Estimated annual savings: <strong>${input.data.report.annualSavings.toLocaleString("en-US", { style: "currency", currency: "USD" })}</strong></p>
+            <p>Estimated current spend: <strong>${report.currentMonthlyCost.toLocaleString("en-US", { style: "currency", currency: "USD" })}</strong> per month</p>
+            <p>Estimated annual savings: <strong>${report.annualSavings.toLocaleString("en-US", { style: "currency", currency: "USD" })}</strong></p>
             <p><a href="${publicUrl}" style="display:inline-block;padding:12px 16px;background:#171a18;color:white;text-decoration:none;border-radius:6px">View your report</a></p>
             <p style="color:#687068;font-size:12px">Public report links do not include your email or company details.</p>
           </div>

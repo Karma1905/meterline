@@ -470,7 +470,7 @@ export default function LandingWorkspace() {
           </div>
         </section>
 
-        {costReport ? <ResultsPanel report={costReport} /> : null}
+        {costReport ? <ResultsPanel report={costReport} workloadLines={workloadLines} /> : null}
 
         <section className="how-section" id="how-it-works">
           <div className="section-heading">

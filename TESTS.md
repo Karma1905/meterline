@@ -24,4 +24,4 @@ Run the complete suite with `npm test` (`vitest run`). Tests are implemented wit
 - `accepts valid structured LLM JSON`: validates a schema-valid extraction response.
 - `rejects invalid JSON and invalid workload fields`: checks malformed JSON and out-of-range values.
 
-The same file also covers provider coverage, task tier eligibility, unique IDs, positive prices, model lookup, workload validation, and report/lead validation. The suite currently contains 29 test cases, including more than five engine tests and two LLM-output validation tests.
+Additional catalogue and validation tests cover provider coverage, task tier eligibility, unique IDs, positive prices, model lookup, workload validation, report/lead validation, official cache/batch fields, provisional pricing TODOs, and rejection of client-sent report totals. The suite currently contains 31 test cases, including more than five engine tests and two LLM-output validation tests.

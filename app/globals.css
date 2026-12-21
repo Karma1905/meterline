@@ -825,6 +825,32 @@ footer {
   font-size: 12px;
 }
 
+.public-workloads {
+  margin-top: 24px;
+}
+
+.public-workloads h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.public-workload-line {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.public-workload-line h3 {
+  margin: 0 0 7px;
+  font-size: 14px;
+}
+
+.public-workload-line p {
+  margin: 5px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .analyzer-section,
 .how-section {
   scroll-margin-top: 24px;

@@ -80,6 +80,28 @@ export default async function PublicReportPage({ params }: PublicReportPageProps
           <p><span>Committed capacity</span><strong>{format(report.capacitySavings)}</strong></p>
         </div>
 
+        <section className="public-workloads" aria-labelledby="public-workloads-title">
+          <h2 id="public-workloads-title">Workload and model details</h2>
+          {report.lines.map((rawLine, index) => {
+            const line = rawLine as {
+              currentModel: string;
+              recommendedModel: string;
+              monthlySavings: number;
+              currentCost: number;
+            };
+            const workload = report.workloadLines?.[index];
+            return (
+              <article className="public-workload-line" key={index}>
+                <h3>Line {index + 1}: {line.currentModel} → {line.recommendedModel}</h3>
+                {workload ? (
+                  <p>{workload.provider} · {workload.requestsPerMonth.toLocaleString("en-US")} requests/month · {workload.averageInputTokens.toLocaleString("en-US")} input / {workload.averageOutputTokens.toLocaleString("en-US")} output tokens per request</p>
+                ) : <p>Workload details are unavailable for this older report.</p>}
+                <p>Current line cost: {format(line.currentCost)} / month · estimated savings: {format(line.monthlySavings)} / month</p>
+              </article>
+            );
+          })}
+        </section>
+
         <p className="public-report-note">
           This link contains non-personal workload, model, and savings data only.
         </p>
