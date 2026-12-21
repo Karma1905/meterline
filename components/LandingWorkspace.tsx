@@ -6,6 +6,7 @@ import { calculateCostReport, type CostReport } from "@/lib/cost-engine/engine";
 import ResultsPanel from "@/components/ResultsPanel";
 import {
   workloadSchema,
+  type InferredField,
   type Provider,
   type QualityRequirement,
   type TaskType,
@@ -320,6 +321,10 @@ export default function LandingWorkspace() {
                 <div className="workload-lines">
                   {workloadLines.map((line, index) => {
                     const providerModels = getModelsByProvider(line.provider);
+                    const inferredTag = (field: InferredField) =>
+                      line.inferredFields?.includes(field) ? (
+                        <span className="inferred-tag">Inferred</span>
+                      ) : null;
                     return (
                       <fieldset className="workload-line" key={`${index}-${line.provider}`}>
                         <legend>
@@ -344,6 +349,7 @@ export default function LandingWorkspace() {
                         <div className="field-grid workload-grid">
                           <label>
                             Provider
+                            {inferredTag("provider")}
                             <select
                               value={line.provider}
                               onChange={(event) => changeProvider(index, event.target.value as Provider)}
@@ -355,6 +361,7 @@ export default function LandingWorkspace() {
                           </label>
                           <label>
                             Model
+                            {inferredTag("model")}
                             <select
                               value={line.model}
                               onChange={(event) => updateLine(index, { model: event.target.value })}
@@ -368,6 +375,7 @@ export default function LandingWorkspace() {
                           </label>
                           <label>
                             Requests / month
+                            {inferredTag("requestsPerMonth")}
                             <input
                               type="number"
                               value={line.requestsPerMonth}
@@ -378,6 +386,7 @@ export default function LandingWorkspace() {
                           </label>
                           <label>
                             Average input tokens
+                            {inferredTag("averageInputTokens")}
                             <input
                               type="number"
                               value={line.averageInputTokens}
@@ -388,6 +397,7 @@ export default function LandingWorkspace() {
                           </label>
                           <label>
                             Average output tokens
+                            {inferredTag("averageOutputTokens")}
                             <input
                               type="number"
                               value={line.averageOutputTokens}
@@ -398,6 +408,7 @@ export default function LandingWorkspace() {
                           </label>
                           <label>
                             Task type
+                            {inferredTag("taskType")}
                             <select
                               value={line.taskType}
                               onChange={(event) => updateLine(index, { taskType: event.target.value as TaskType })}
@@ -412,6 +423,7 @@ export default function LandingWorkspace() {
                           </label>
                           <label>
                             Quality requirement
+                            {inferredTag("qualityRequirement")}
                             <select
                               value={line.qualityRequirement}
                               onChange={(event) => updateLine(index, { qualityRequirement: event.target.value as QualityRequirement })}
@@ -430,9 +442,7 @@ export default function LandingWorkspace() {
                               max="100"
                               onChange={(event) => updateLine(index, { repeatedPrefixShare: Number(event.target.value) / 100 })}
                             />
-                            {line.inferredFields?.includes("repeatedPrefixShare") && (
-                              <span className="inferred-tag">Inferred</span>
-                            )}
+                            {inferredTag("repeatedPrefixShare")}
                             <span className="field-unit">Percent of input</span>
                           </label>
                           <label>
@@ -444,9 +454,7 @@ export default function LandingWorkspace() {
                               max="100"
                               onChange={(event) => updateLine(index, { batchEligibleShare: Number(event.target.value) / 100 })}
                             />
-                            {line.inferredFields?.includes("batchEligibleShare") && (
-                              <span className="inferred-tag">Inferred</span>
-                            )}
+                            {inferredTag("batchEligibleShare")}
                             <span className="field-unit">Percent that can wait 24 hours</span>
                           </label>
                         </div>
