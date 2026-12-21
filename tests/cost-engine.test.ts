@@ -88,15 +88,21 @@ describe("deterministic cost engine", () => {
   });
 
   it("does not double-count cache and batch savings", () => {
-    const uncached = { ...chatLine, repeatedPrefixShare: 0 };
-    const cached = { ...chatLine, repeatedPrefixShare: 0.8 };
+    const uncached: WorkloadLine = {
+      ...chatLine,
+      model: "deepseek-v4-pro",
+      qualityRequirement: "must-stay-frontier",
+      repeatedPrefixShare: 0,
+      batchEligibleShare: 1,
+    };
+    const cached = { ...uncached, repeatedPrefixShare: 0.8 };
     const uncachedResult = calculateLineCost(uncached, 0);
     const cachedResult = calculateLineCost(cached, 0);
 
-    expect(cachedResult.cachingSavings).toBeGreaterThanOrEqual(0);
-    expect(cachedResult.batchSavings).toBeLessThanOrEqual(
-      uncachedResult.batchSavings,
-    );
+    expect(uncachedResult.batchSavings).toBe(22.73);
+    expect(cachedResult.cachingSavings).toBe(25.72);
+    expect(cachedResult.batchSavings).toBe(9.42);
+    expect(cachedResult.cachingSavings + cachedResult.batchSavings).toBe(35.14);
   });
 
   it("reports capacity savings for an already-efficient model", () => {
