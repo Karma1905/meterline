@@ -8,7 +8,7 @@ Costwise helps engineering teams estimate LLM spend and compare model, caching, 
 - Workload review: [screenshots/workload-review.png](screenshots/workload-review.png)
 - Results: [screenshots/results.png](screenshots/results.png)
 - Demo video: [demo.webm](demo.webm)
-- Deployed app: pending deployment
+- Deployed app: https://meterline-9ini.vercel.app/
 
 ## Quick start
 
