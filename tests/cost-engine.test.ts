@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   calculateCostReport,
+  calculateCacheSavingsForSegment,
   calculateLineCost,
   calculateStandardCost,
   getCheapestQualifyingModel,
@@ -53,6 +54,12 @@ describe("deterministic cost engine", () => {
     };
     const result = calculateLineCost(line, 0);
     expect(result.cachingSavings).toBe(19.29);
+  });
+
+  it("charges a cache write once per assumed cache lifetime, not per request", () => {
+    const line = { ...chatLine, repeatedPrefixShare: 0.6 };
+    const opus = getModelById("claude-opus-5-5")!;
+    expect(calculateCacheSavingsForSegment(line, opus, 1, true)).toBe(164.15);
   });
 
   it("calculates batch savings only for the batch-eligible share", () => {

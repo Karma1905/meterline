@@ -117,6 +117,24 @@ function tradeOff(model: ModelCatalogueEntry): string {
   return "Lowest cost; best for straightforward, easy traffic.";
 }
 
+export function calculateCacheSavingsForSegment(
+  line: WorkloadLine,
+  model: ModelCatalogueEntry,
+  requestShare: number,
+  chargeCacheWrite: boolean,
+): number {
+  const price = model.price;
+  if (!price.cacheReadPerMillion) return 0;
+  const repeatedTokens = line.averageInputTokens * line.repeatedPrefixShare;
+  const repeatedStandard = repeatedTokens * line.requestsPerMonth * requestShare * price.inputPerMillion / 1_000_000;
+  const cacheReads = repeatedTokens * line.requestsPerMonth * requestShare * price.cacheReadPerMillion / 1_000_000;
+  // Model one cache write per distinct routed model/prefix for the monthly period.
+  const cacheWrite = chargeCacheWrite && price.cacheWritePerMillion
+    ? repeatedTokens * price.cacheWritePerMillion / 1_000_000
+    : 0;
+  return roundCurrency(Math.max(0, repeatedStandard - cacheReads - cacheWrite));
+}
+
 export function calculateLineCost(
   line: WorkloadLine,
   lineIndex: number,
@@ -158,18 +176,16 @@ export function calculateLineCost(
   let cacheSavingsRaw = 0;
   const cachedModels = new Set<string>();
   for (const segment of routedSegments) {
-    const price = segment.model.price;
-    if (!price.cacheReadPerMillion) continue;
-    const repeatedTokens = line.averageInputTokens * line.repeatedPrefixShare;
-    const repeatedStandard = repeatedTokens * line.requestsPerMonth * segment.requestShare * price.inputPerMillion / 1_000_000;
-    const cacheReads = repeatedTokens * line.requestsPerMonth * segment.requestShare * price.cacheReadPerMillion / 1_000_000;
     // Assumption: one cache write per distinct model and repeated prefix per month,
     // representing one cache lifetime; write cost is not multiplied by request count.
-    const cacheWrite = cachedModels.has(segment.model.id) || !price.cacheWritePerMillion
-      ? 0
-      : repeatedTokens * price.cacheWritePerMillion / 1_000_000;
+    const chargeCacheWrite = !cachedModels.has(segment.model.id);
     cachedModels.add(segment.model.id);
-    cacheSavingsRaw += Math.max(0, repeatedStandard - cacheReads - cacheWrite);
+    cacheSavingsRaw += calculateCacheSavingsForSegment(
+      line,
+      segment.model,
+      segment.requestShare,
+      chargeCacheWrite,
+    );
   }
   const cachingSavings = roundCurrency(Math.min(afterRouting, cacheSavingsRaw));
   const afterCaching = roundCurrency(afterRouting - cachingSavings);

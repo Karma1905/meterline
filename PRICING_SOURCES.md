@@ -58,3 +58,7 @@ The Mistral generalist table is presented by model without separate input/output
 - Batch and cache fields remain provider-specific.
 - Missing provider cache or batch pricing is left null rather than invented.
 - Committed capacity is always a flat 20% Meterline estimate applied after cache, batch, routing, and downgrade logic. It is not a provider price.
+
+## Cache-write calculation assumption
+
+The engine charges one cache write per distinct routed model and repeated prefix per month, treating that as one cache lifetime because the workload form has no cache-lifetime or distinct-prefix count field. Cache reads scale with request volume. This is a simplifying estimate, not a provider billing guarantee; actual prompt caching lifetimes, minimum eligible prefix sizes, and write semantics vary. See the cache lifetime description in [the cost engine](lib/cost-engine/engine.ts).
