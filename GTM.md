@@ -9,13 +9,13 @@ Target one user: a **staff software engineer at a 20–100-person B2B SaaS compa
 - Latent Space newsletter and community, which describes itself as a publication, podcast, and community for people turning AI research into software: [About Latent Space](https://latent.space/about/) and [subscribe](https://latent.space/subscribe/).
 - Hugging Face Discord, linked by the Hugging Face organization: [Hugging Face Discord Community](https://huggingface.co/discord-community).
 - r/LocalLLaMA for model-focused developer discussion: [Reddit community](https://www.reddit.com/r/LocalLLaMA/).
-- X lists: [FILL IN: verify and name a relevant public list before outreach].
+- X account list: [AI API and LLM routing accounts](https://gist.github.com/smolsalvatormundi/eaf92e954b444afc8a848da66eb098e3); verify current account activity and consent before contacting anyone.
 
 Participate by answering cost-comparison questions with transparent assumptions and a link only where community rules allow it. Do not post repeated promotional replies or imply the sample prices are live.
 
 ## 30-day plan, no budget
 
-**Days 1–5:** validate the problem in five short conversations with engineers who actually operate LLM features. [FILL IN: recruit participants and record consented evidence.] **Days 6–10:** refine the calculator copy and add a concise explanation of assumptions; publish a walkthrough showing a synthetic workload clearly labelled as an example. **Days 11–20:** share the walkthrough once in relevant allowed channels, answer questions, and offer a few opt-in workload reviews. **Days 21–30:** publish a second explainer based on anonymized, consented patterns only, follow up with users who opted in, and ask what report they used to make a decision. Track funnel events and report conversion; do not claim 100 users until analytics confirms it.
+**Days 1–5:** validate the problem in five short conversations with engineers who actually operate LLM features. [FILL IN: recruit participants and record consented evidence.] **Days 6–10:** refine the calculator copy and publish a walkthrough using a synthetic workload clearly labelled as an example. **Days 11–20:** answer three relevant community questions each weekday, share the walkthrough only where allowed, and offer opt-in workload reviews. **Days 21–30:** run two no-cost live walkthroughs, follow up with opt-in users, and send 50 individually relevant messages to engineers who publicly discuss production LLM costs; stop if the outreach is unwelcome. Target 25 completed reports from community posts, 25 from walkthroughs, and 50 from direct outreach and referrals, for 100 total. These are goals, not observed users or guaranteed conversion. Track funnel events and report conversion; do not claim 100 users until analytics confirms it.
 
 ## Meterline-specific distribution
 

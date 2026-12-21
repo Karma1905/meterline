@@ -41,7 +41,7 @@ Commit history contains work on 2026-12-15, 2026-12-16, 2026-12-18, 2026-12-19, 
 
 ## Day 6 — 2026-12-21
 **Hours worked:** [FILL IN]
-**Shipped today:** `feat: add public reports with Supabase and Resend`; `fix: some minor change`.
+**Shipped today:** `feat: add public reports with Supabase and Resend`; `fix: some minor change`; `docs: complete assignment documentation drafts`; `chore: include environment variable template`; `feat: apply task-specific model tiers`; `fix: calculate savings as ordered marginal levers`; `fix: charge cache writes once per lifetime`; `test: assert exact cost lever interactions`; `fix: align catalogue pricing with official sources`; `fix: recalculate saved reports on the server`; `feat: persist rate limits and global intake budget`; `feat: persist price and capacity signups`; `fix: mark all inferred workload fields`; `fix: set metadata base from public app url`; `test: cover frontier routing and sync docs`; `docs: finalize assignment evidence`.
 **Learned:** [FILL IN: personal learning]
 **Stuck on:** [FILL IN: personal experience]
 **Tomorrow:** [FILL IN: planned work]
