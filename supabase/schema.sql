@@ -32,3 +32,96 @@ create policy "Leads require server access"
   for all
   using (false)
   with check (false);
+
+create table if not exists public.meterline_rate_limits (
+  key text primary key,
+  window_started_at timestamptz not null,
+  request_count integer not null,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.meterline_llm_daily_budget (
+  budget_day date primary key,
+  estimated_usd numeric(14, 8) not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.meterline_rate_limits enable row level security;
+alter table public.meterline_llm_daily_budget enable row level security;
+
+create or replace function public.meterline_consume_rate_limit(
+  p_key text,
+  p_window_seconds integer,
+  p_max_requests integer
+) returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  allowed boolean;
+begin
+  insert into public.meterline_rate_limits (key, window_started_at, request_count)
+  values (p_key, now(), 1)
+  on conflict (key) do update set
+    window_started_at = case
+      when meterline_rate_limits.window_started_at + make_interval(secs => p_window_seconds) <= now()
+        then now()
+      else meterline_rate_limits.window_started_at
+    end,
+    request_count = case
+      when meterline_rate_limits.window_started_at + make_interval(secs => p_window_seconds) <= now()
+        then 1
+      else meterline_rate_limits.request_count + 1
+    end,
+    updated_at = now()
+  returning request_count <= p_max_requests into allowed;
+  return allowed;
+end;
+$$;
+
+create or replace function public.meterline_reserve_llm_budget(
+  p_budget_day date,
+  p_estimated_usd numeric,
+  p_cap_usd numeric
+) returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  allowed boolean;
+begin
+  if p_estimated_usd < 0 or p_estimated_usd > p_cap_usd then
+    return false;
+  end if;
+  insert into public.meterline_llm_daily_budget (budget_day, estimated_usd)
+  values (p_budget_day, p_estimated_usd)
+  on conflict (budget_day) do update set
+    estimated_usd = meterline_llm_daily_budget.estimated_usd + excluded.estimated_usd,
+    updated_at = now()
+  where meterline_llm_daily_budget.estimated_usd + excluded.estimated_usd <= p_cap_usd
+  returning true into allowed;
+  return coalesce(allowed, false);
+end;
+$$;
+
+create or replace function public.meterline_adjust_llm_budget(
+  p_budget_day date,
+  p_delta_usd numeric
+) returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.meterline_llm_daily_budget
+  set estimated_usd = greatest(0, estimated_usd + p_delta_usd), updated_at = now()
+  where budget_day = p_budget_day;
+  return found;
+end;
+$$;
+
+grant execute on function public.meterline_consume_rate_limit(text, integer, integer) to service_role;
+grant execute on function public.meterline_reserve_llm_budget(date, numeric, numeric) to service_role;
+grant execute on function public.meterline_adjust_llm_budget(date, numeric) to service_role;

@@ -14,7 +14,7 @@ SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 
 Do not expose `SUPABASE_SERVICE_ROLE_KEY` in a client component or `NEXT_PUBLIC_*` variable.
 
-The `meterline_reports` table stores only public report JSON and a public UUID. The `meterline_leads` table stores email and optional company, role, and spend band data with no public read policy.
+The `meterline_reports` table stores public report JSON (including submitted workload lines) and a public UUID. The `meterline_leads` table stores email and optional company, role, and spend band data with no public read policy. The SQL also creates private rate-limit and daily-budget tables plus atomic RPC functions used by the intake and report endpoints.
 
 ## Resend
 
@@ -32,7 +32,8 @@ If Resend variables are absent, the report is still saved but `emailSent` is fal
 
 ## Abuse protection
 
-- Report and lead submissions are limited to five requests per IP per ten minutes.
+- Report and lead submissions are limited to five requests per IP per ten minutes using a persistent Supabase RPC.
+- Intake is limited to ten requests per IP per minute and shares a global daily estimated spend cap across the configured provider key.
 - Email and optional fields are validated with Zod and maximum lengths.
 - Supabase lead reads are blocked by RLS in [supabase/schema.sql](supabase/schema.sql); lead access requires server-side service-role code.
 - Public report routes contain cost/model data only. Email, company name, role, and spend band are not stored in `public_report` JSON.

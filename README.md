@@ -19,7 +19,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. Manual analysis works without external service credentials. To deploy, push the repository to a supported Next.js host such as Vercel, configure the environment variables below, and deploy the project. Report storage requires the Supabase schema in `supabase/schema.sql`; email is optional.
+Open http://localhost:3000. Manual analysis works without external service credentials. Plain-English intake and saved reports require Supabase because abuse limits and the global intake budget use its persistent RPC functions. To deploy, push the repository to a supported Next.js host such as Vercel, configure the environment variables below, apply `supabase/schema.sql`, and deploy. Email is optional.
 
 ### Environment variables
 
@@ -29,8 +29,10 @@ Open http://localhost:3000. Manual analysis works without external service crede
 | `LLM_PROVIDER_BASE_URL` | Base URL for the compatible provider API | Plain-English intake |
 | `LLM_MODEL` | Model name sent to the intake provider | Plain-English intake |
 | `LLM_DAILY_SPEND_CAP_USD` | Daily intake spend guard; defaults to 5 USD | Intake guard |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | Saving and loading reports |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only Supabase service role key | Saving and loading reports |
+| `LLM_INPUT_COST_PER_MILLION_USD` | Input-token estimate used for budget reservations; defaults to 5 USD/M tokens | Intake guard |
+| `LLM_OUTPUT_COST_PER_MILLION_USD` | Output-token estimate used for budget reservations; defaults to 15 USD/M tokens | Intake guard |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | Saving/loading reports and persistent abuse protection |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only Supabase service role key | Saving/loading reports and persistent abuse protection |
 | `RESEND_API_KEY` | Resend transactional email key | Report email |
 | `REPORT_EMAIL_FROM` | Verified sender address | Report email |
 | `NEXT_PUBLIC_APP_URL` | Canonical deployed app origin | Public report links and metadata |
@@ -38,7 +40,7 @@ Open http://localhost:3000. Manual analysis works without external service crede
 ## Decisions
 
 1. **Snapshot prices, not live prices:** the catalogue is versioned data in source code, so results are repeatable and do not depend on provider calls during calculation.
-2. **In-memory rate limits:** intake and report limits use process-local Maps, which are simple but reset on restart and do not coordinate across instances.
+2. **Supabase-backed abuse limits:** per-IP windows and the global daily intake budget use atomic database functions so limits coordinate across app instances; requests fail closed if this protection is unavailable.
 3. **CSS lever bars:** the results chart uses styled HTML bars, avoiding a chart dependency for four values.
 4. **Flat 30% routing assumption:** the engine routes 30% of eligible traffic to a small model as a documented estimate; it does not inspect request-level difficulty.
 5. **Supabase and Resend integrations:** Supabase stores report JSON and leads separately, while Resend sends an optional email; this keeps public report data separate from lead details.

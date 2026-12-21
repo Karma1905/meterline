@@ -2,9 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { getModelById } from "@/lib/models/catalogue";
 import { parseIntakeJson } from "@/lib/validation/intake";
 import { plainEnglishIntakeSchema } from "@/lib/validation/workload";
+import {
+  adjustDailyLlmBudget,
+  consumeRateLimit,
+  reserveDailyLlmBudget,
+} from "@/lib/storage/abuse";
 
-const rateLimitWindow = new Map<string, { count: number; expiresAt: number }>();
-const dailyBudget = new Map<string, { date: string; estimatedUsd: number }>();
+const MAX_INTAKE_OUTPUT_TOKENS = 4096;
 
 function getClientIp(request: NextRequest): string {
   return (
@@ -14,45 +18,18 @@ function getClientIp(request: NextRequest): string {
   );
 }
 
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const current = rateLimitWindow.get(ip);
-  if (!current || current.expiresAt <= now) {
-    rateLimitWindow.set(ip, { count: 1, expiresAt: now + 60_000 });
-    return false;
-  }
-  if (current.count >= 10) return true;
-  current.count += 1;
-  return false;
-}
-
-function isDailyBudgetHit(ip: string): boolean {
-  const today = new Date().toISOString().slice(0, 10);
-  const cap = Number(process.env.LLM_DAILY_SPEND_CAP_USD ?? 5);
-  const current = dailyBudget.get(ip);
-  if (!current || current.date !== today) {
-    dailyBudget.set(ip, { date: today, estimatedUsd: 0 });
-  }
-  const budget = dailyBudget.get(ip)!;
-  if (budget.estimatedUsd >= cap) return true;
-  budget.estimatedUsd += 0.02;
-  return false;
-}
-
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
-  if (isRateLimited(ip)) {
+  try {
+    if (!(await consumeRateLimit(`intake:${ip}`, 60, 10))) {
+      return NextResponse.json(
+        { error: "Too many intake requests. Wait one minute and try again." },
+        { status: 429 },
+      );
+    }
+  } catch {
     return NextResponse.json(
-      { error: "Too many intake requests. Wait one minute and try again." },
-      { status: 429 },
-    );
-  }
-  if (isDailyBudgetHit(ip)) {
-    return NextResponse.json(
-      {
-        error:
-          "The intake service has reached its daily spend cap. Manual entry is still available.",
-      },
+      { error: "Intake protection is unavailable. Manual entry is still available." },
       { status: 503 },
     );
   }
@@ -97,6 +74,29 @@ Rules:
 Description:
 ${input.data.description}`;
 
+  const inputPrice = Number(process.env.LLM_INPUT_COST_PER_MILLION_USD ?? 5);
+  const outputPrice = Number(process.env.LLM_OUTPUT_COST_PER_MILLION_USD ?? 15);
+  const cap = Number(process.env.LLM_DAILY_SPEND_CAP_USD ?? 5);
+  const estimatedInputTokens = Math.ceil(prompt.length * 2);
+  const reservedUsd = (estimatedInputTokens * inputPrice + MAX_INTAKE_OUTPUT_TOKENS * outputPrice) / 1_000_000;
+  try {
+    if (!(await reserveDailyLlmBudget(reservedUsd, cap))) {
+      return NextResponse.json(
+        {
+          error:
+            "The intake service has reached its global daily spend cap. Manual entry is still available.",
+        },
+        { status: 503 },
+      );
+    }
+  } catch {
+    return NextResponse.json(
+      { error: "Intake spend protection is unavailable. Manual entry is still available." },
+      { status: 503 },
+    );
+  }
+  let reserved = true;
+
   try {
     const response = await fetch(
       `${baseUrl.replace(/\/$/, "")}/chat/completions`,
@@ -109,7 +109,7 @@ ${input.data.description}`;
         body: JSON.stringify({
           model,
           temperature: 0,
-          max_tokens: 256,
+          max_tokens: MAX_INTAKE_OUTPUT_TOKENS,
           response_format: { type: "json_object" },
           messages: [
             {
@@ -125,6 +125,8 @@ ${input.data.description}`;
     );
 
     if (!response.ok) {
+      await adjustDailyLlmBudget(-reservedUsd);
+      reserved = false;
       return NextResponse.json(
         {
           error:
@@ -136,7 +138,18 @@ ${input.data.description}`;
 
     const providerResult = (await response.json()) as {
       choices?: Array<{ message?: { content?: string } }>;
+      usage?: { prompt_tokens?: number; completion_tokens?: number };
     };
+    if (providerResult.usage && reserved) {
+      const actualUsd = (
+        (providerResult.usage.prompt_tokens ?? estimatedInputTokens) * inputPrice +
+        (providerResult.usage.completion_tokens ?? MAX_INTAKE_OUTPUT_TOKENS) * outputPrice
+      ) / 1_000_000;
+      await adjustDailyLlmBudget(actualUsd - reservedUsd);
+      reserved = false;
+    } else if (providerResult.usage) {
+      reserved = false;
+    }
     const content = providerResult.choices?.[0]?.message?.content;
     if (!content) throw new Error("Missing provider content");
 
@@ -159,6 +172,7 @@ ${input.data.description}`;
 
     return NextResponse.json(parsed);
   } catch (error) {
+    if (reserved) await adjustDailyLlmBudget(-reservedUsd).catch(() => undefined);
     const message =
       error instanceof Error ? error.message : "AI extraction failed";
     return NextResponse.json(

@@ -3,9 +3,8 @@ import { randomUUID } from "node:crypto";
 import { Resend } from "resend";
 import { calculateCostReport } from "@/lib/cost-engine/engine";
 import { createLead, createStoredReport } from "@/lib/storage/reports";
+import { consumeRateLimit } from "@/lib/storage/abuse";
 import { saveReportSchema } from "@/lib/validation/report";
-
-const leadRateLimit = new Map<string, { count: number; expiresAt: number }>();
 
 function getClientIp(request: NextRequest): string {
   return (
@@ -15,21 +14,18 @@ function getClientIp(request: NextRequest): string {
   );
 }
 
-function isLeadRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const current = leadRateLimit.get(ip);
-  if (!current || current.expiresAt <= now) {
-    leadRateLimit.set(ip, { count: 1, expiresAt: now + 600_000 });
-    return false;
-  }
-  if (current.count >= 5) return true;
-  current.count += 1;
-  return false;
-}
-
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
-  if (isLeadRateLimited(ip)) {
+  let rateAllowed: boolean;
+  try {
+    rateAllowed = await consumeRateLimit(`reports:${ip}`, 600, 5);
+  } catch {
+    return NextResponse.json(
+      { error: "Report protection is unavailable right now." },
+      { status: 503 },
+    );
+  }
+  if (!rateAllowed) {
     return NextResponse.json(
       { error: "Too many report requests. Wait ten minutes and try again." },
       { status: 429 },

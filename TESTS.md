@@ -24,4 +24,13 @@ Run the complete suite with `npm test` (`vitest run`). Tests are implemented wit
 - `accepts valid structured LLM JSON`: validates a schema-valid extraction response.
 - `rejects invalid JSON and invalid workload fields`: checks malformed JSON and out-of-range values.
 
-Additional catalogue and validation tests cover provider coverage, task tier eligibility, unique IDs, positive prices, model lookup, workload validation, report/lead validation, official cache/batch fields, provisional pricing TODOs, and rejection of client-sent report totals. The suite currently contains 31 test cases, including more than five engine tests and two LLM-output validation tests.
+Additional catalogue tests cover provider coverage, task tier eligibility, unique IDs, positive prices, model lookup, official cache/batch fields, and provisional pricing TODOs. Workload/report validation tests cover valid and invalid field bounds, save-request fields, and rejection of client-sent totals.
+
+## Persistent abuse-store tests — `tests/abuse-store.test.ts`
+
+- `calls the persistent per-IP rate-limit RPC with the route window`: checks the Supabase RPC and its request window.
+- `returns a rejected global budget reservation`: checks a cap rejection result.
+- `settles a reservation through the shared budget RPC`: checks budget adjustment.
+- `fails closed when Supabase protection is not configured`: checks missing storage behavior.
+
+There are currently 35 test cases total, including 14 cost-engine tests and two LLM-output-validation tests.

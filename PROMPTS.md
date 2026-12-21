@@ -97,7 +97,7 @@ The implementation is in [lib/validation/workload.ts](lib/validation/workload.ts
 - Numeric limits prevent extreme or nonsensical values.
 - `inferredFields` lets the UI show exactly which values need review.
 - The prompt forbids cost math because a language model is not responsible for arithmetic or savings recommendations.
-- The server sends a short, complete description and caps response size at 256 tokens.
+- The server sends a short, complete description and requests up to 4,096 output tokens to allow a bounded response containing as many as 20 workload lines.
 
 ## Validation and fallback behavior
 
@@ -116,11 +116,11 @@ The UI keeps the manual workload editor available in every fallback state.
 
 - `LLM_PROVIDER_API_KEY` is server-only.
 - `LLM_DAILY_SPEND_CAP_USD` defaults to 5.
-- The server rejects estimated-budget use at the configured cap and also uses an IP-level request limit.
+- The server atomically reserves estimated token spend against a global daily cap and also uses a persistent IP-level request limit.
 - Provider billing has the final hard stop: configure a provider-side daily or monthly spending limit before deployment.
-- The route sends at most 256 output tokens per call.
+- The route requests at most 4,096 output tokens per call.
 - The model call is bounded by an eight-second timeout.
-- The final cost guarantee depends on provider billing controls in the provider console. The server-side estimate is an application guard, not a replacement for provider billing limits.
+- Input-token estimation uses twice the prompt character count; configured input/output rates default to $5/$15 per million tokens. Returned prompt/completion usage settles a reservation to reported token counts; without usage data, the conservative full reservation remains charged. The global budget is stored by day in Supabase. The final cost guarantee depends on provider billing controls in the provider console; the server-side estimate is an application guard, not a replacement for provider billing limits.
 
 ## What was tried
 
