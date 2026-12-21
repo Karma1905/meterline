@@ -24,7 +24,7 @@ The `meterline_reports` table stores only public report JSON and a public UUID. 
 
 ```env
 RESEND_API_KEY=re_your_key
-REPORT_EMAIL_FROM=Meterline <reports@your-domain.com>
+REPORT_EMAIL_FROM=Costwise <reports@your-domain.com>
 NEXT_PUBLIC_APP_URL=https://your-deployed-domain.example
 ```
 

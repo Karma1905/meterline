@@ -12,7 +12,7 @@ export async function createStoredReport(
   report: PublicReport,
 ): Promise<StoredReport> {
   const supabase = getSupabaseAdmin();
-  if (!supabase) throw new Error("Supabase is not configured.");
+  if (!supabase) throw new Error("Report storage is unavailable.");
 
   const { data, error } = await supabase
     .from("meterline_reports")
@@ -50,7 +50,7 @@ export async function createLead(
   },
 ): Promise<void> {
   const supabase = getSupabaseAdmin();
-  if (!supabase) throw new Error("Supabase is not configured.");
+  if (!supabase) throw new Error("Report storage is unavailable.");
 
   const { data: report } = await supabase
     .from("meterline_reports")

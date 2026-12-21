@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
     !process.env.SUPABASE_SERVICE_ROLE_KEY
   ) {
     return NextResponse.json(
-      { error: "Supabase report storage is not configured." },
+      { error: "Report saving is unavailable right now." },
       { status: 503 },
     );
   }
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
       await resend.emails.send({
         from: process.env.REPORT_EMAIL_FROM,
         to: input.data.lead.email,
-        subject: `Your Meterline report: ${input.data.report.monthlySavings.toLocaleString("en-US", { style: "currency", currency: "USD" })}/month potential savings`,
+        subject: `Your Costwise report: ${input.data.report.monthlySavings.toLocaleString("en-US", { style: "currency", currency: "USD" })}/month potential savings`,
         html: `
           <div style="font-family:Arial,sans-serif;max-width:600px;color:#171a18">
             <h1>Your LLM cost report</h1>

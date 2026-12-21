@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: PublicReportPageProps): Promi
   const savings = stored?.public_report.monthlySavings ?? 0;
 
   return {
-    title: `Save $${Math.round(savings).toLocaleString("en-US")}/month | Meterline`,
+    title: `Save $${Math.round(savings).toLocaleString("en-US")}/month | Costwise`,
     description: "A public, shareable LLM cost optimization report.",
     openGraph: {
       title: `Potential LLM savings: $${Math.round(savings).toLocaleString("en-US")}/month`,
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PublicReportPageProps): Promi
     twitter: {
       card: "summary_large_image",
       title: `Potential LLM savings: $${Math.round(savings).toLocaleString("en-US")}/month`,
-      description: "A public Meterline LLM cost report.",
+      description: "A public Costwise LLM cost report.",
     },
   };
 }
@@ -36,7 +36,7 @@ export default async function PublicReportPage({ params }: PublicReportPageProps
     return (
       <main className="public-report-page">
         <section className="public-report-shell">
-          <p className="eyebrow">METERLINE REPORT</p>
+          <p className="eyebrow">COSTWISE REPORT</p>
           <h1>Report not found</h1>
           <p>This public link is invalid or the report no longer exists.</p>
         </section>

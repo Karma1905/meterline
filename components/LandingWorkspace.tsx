@@ -12,7 +12,7 @@ import {
   type WorkloadLine,
 } from "@/lib/validation/workload";
 
-const STORAGE_KEY = "meterline-workload-v1";
+const STORAGE_KEY = "costwise-workload-v1";
 
 const initialLine: WorkloadLine = {
   provider: "OpenAI",
@@ -169,11 +169,11 @@ export default function LandingWorkspace() {
   return (
     <>
       <header className="nav-shell">
-        <a className="brand" href="#top" aria-label="Meterline home">
+        <a className="brand" href="#top" aria-label="Costwise home">
           <span className="brand-mark" aria-hidden="true">
-            M
+            C
           </span>
-          <span>METERLINE</span>
+          <span>COSTWISE</span>
         </a>
         <nav className="nav-links" aria-label="Main navigation">
           <a href="#how-it-works">How it works</a>
@@ -241,11 +241,11 @@ export default function LandingWorkspace() {
             </div>
 
             <div className="route-row">
-              <div className="model-chip frontier">GPT-4o</div>
+              <div className="model-chip frontier">GPT-6.3 Astra</div>
               <div className="route-line" aria-hidden="true">
                 <span />
               </div>
-              <div className="model-chip efficient">GPT-4o mini</div>
+              <div className="model-chip efficient">GPT-6 Luna</div>
             </div>
 
             <div className="lever-list" aria-label="Savings by lever">
@@ -514,8 +514,8 @@ export default function LandingWorkspace() {
 
       <footer>
         <a className="brand footer-brand" href="#top">
-          <span className="brand-mark" aria-hidden="true">M</span>
-          <span>METERLINE</span>
+          <span className="brand-mark" aria-hidden="true">C</span>
+          <span>COSTWISE</span>
         </a>
         <p>LLM cost intelligence for engineering teams.</p>
       </footer>

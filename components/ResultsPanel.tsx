@@ -167,7 +167,7 @@ export default function ResultsPanel({ report }: { report: CostReport }) {
       ) : report.monthlySavings > 1000 ? (
         <aside className="high-savings-callout">
           <div>
-            <p className="eyebrow">METERLINE CAPACITY</p>
+            <p className="eyebrow">COSTWISE CAPACITY</p>
             <strong>Capture more of this $1,000+ monthly saving.</strong>
           </div>
           <button type="button" className="primary-button compact">Book a capacity call</button>
@@ -242,7 +242,7 @@ export default function ResultsPanel({ report }: { report: CostReport }) {
               <strong>{formatCurrency(report.capacitySavings)}</strong>
             </div>
             <p>
-              A flat 20% Meterline discount estimate applied after cache, batch, routing, and downgrade logic.
+              A flat 20% Costwise discount estimate applied after cache, batch, routing, and downgrade logic.
             </p>
           </div>
 

@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getStoredReport } from "@/lib/storage/reports";
 
-export const alt = "Meterline LLM cost savings report";
+export const alt = "Costwise LLM cost savings report";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -25,7 +25,7 @@ export default async function ReportOpenGraphImage({ params }: { params: Promise
           fontFamily: "Arial, sans-serif",
         }}
       >
-        <div style={{ fontSize: 24, fontWeight: 800, letterSpacing: 4 }}>METERLINE</div>
+        <div style={{ fontSize: 24, fontWeight: 800, letterSpacing: 4 }}>COSTWISE</div>
         <div>
           <div style={{ fontSize: 38, marginBottom: 18 }}>Potential monthly savings</div>
           <div style={{ fontSize: 112, lineHeight: 1, fontWeight: 800 }}>
