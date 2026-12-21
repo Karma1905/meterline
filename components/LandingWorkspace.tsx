@@ -360,7 +360,9 @@ export default function LandingWorkspace() {
                               onChange={(event) => updateLine(index, { model: event.target.value })}
                             >
                               {providerModels.map((model) => (
-                                <option key={model.id} value={model.id}>{model.name}</option>
+                                <option key={model.id} value={model.id}>
+                                  {model.name}{model.pricingNote ? " — pricing TODO" : ""}
+                                </option>
                               ))}
                             </select>
                           </label>

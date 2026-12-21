@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   calculateCostReport,
   calculateCacheSavingsForSegment,
+  calculateBatchSavingsForSegment,
   calculateLineCost,
   calculateStandardCost,
   getCheapestQualifyingModel,
@@ -53,7 +54,7 @@ describe("deterministic cost engine", () => {
       qualityRequirement: "must-stay-frontier" as const,
     };
     const result = calculateLineCost(line, 0);
-    expect(result.cachingSavings).toBe(19.29);
+    expect(result.cachingSavings).toBe(20.49);
   });
 
   it("charges a cache write once per assumed cache lifetime, not per request", () => {
@@ -71,13 +72,14 @@ describe("deterministic cost engine", () => {
       repeatedPrefixShare: 0,
       batchEligibleShare: 1,
     };
-    const result = calculateLineCost(line, 0);
-    expect(result.batchSavings).toBe(22.73);
+    const model = getModelById("claude-opus-5-5")!;
+    expect(calculateBatchSavingsForSegment(line, model, 1)).toBe(232);
+    expect(calculateBatchSavingsForSegment({ ...line, batchEligibleShare: 0.25 }, model, 1)).toBe(58);
   });
 
   it("applies the exact 30 percent routing reduction before later levers", () => {
     const result = calculateLineCost(chatLine, 0);
-    expect(result.routingSavings).toBe(2.28);
+    expect(result.routingSavings).toBe(1.76);
   });
 
   it("adds exactly 20 percent committed capacity after prior levers", () => {
@@ -96,13 +98,17 @@ describe("deterministic cost engine", () => {
       batchEligibleShare: 1,
     };
     const cached = { ...uncached, repeatedPrefixShare: 0.8 };
-    const uncachedResult = calculateLineCost(uncached, 0);
-    const cachedResult = calculateLineCost(cached, 0);
+    const deepseek = getModelById("deepseek-v4-pro")!;
+    const opus = getModelById("claude-opus-5-5")!;
 
-    expect(uncachedResult.batchSavings).toBe(22.73);
-    expect(cachedResult.cachingSavings).toBe(25.72);
-    expect(cachedResult.batchSavings).toBe(9.42);
-    expect(cachedResult.cachingSavings + cachedResult.batchSavings).toBe(35.14);
+    const cacheSavings = calculateCacheSavingsForSegment(cached, opus, 1, true);
+    const uncachedBatchSavings = calculateBatchSavingsForSegment(uncached, opus, 1);
+    const cachedBatchSavings = calculateBatchSavingsForSegment(cached, opus, 1);
+    expect(cacheSavings).toBe(218.87);
+    expect(uncachedBatchSavings).toBe(232);
+    expect(cachedBatchSavings).toBe(116.8);
+    expect(cacheSavings + cachedBatchSavings).toBe(335.67);
+    expect(deepseek.price.batchInputPerMillion).toBeUndefined();
   });
 
   it("reports capacity savings for an already-efficient model", () => {
@@ -115,8 +121,8 @@ describe("deterministic cost engine", () => {
       batchEligibleShare: 0,
     };
     const report = calculateCostReport([cheapLine]);
-    expect(report.capacitySavings).toBe(1.7);
-    expect(report.monthlySavings).toBe(1.7);
+    expect(report.capacitySavings).toBe(2.04);
+    expect(report.monthlySavings).toBe(2.04);
     expect(report.optimisedMonthlyCost).toBeCloseTo(
       report.currentMonthlyCost * 0.8,
       2,
@@ -156,10 +162,10 @@ describe("deterministic cost engine", () => {
     expect(result.stages).toEqual({
       baseline: 928,
       afterDowngrade: 16.08,
-      afterRouting: 13.8,
-      afterCaching: 13.8,
-      afterBatch: 13.8,
-      final: 11.04,
+      afterRouting: 14.32,
+      afterCaching: 13.12,
+      afterBatch: 13.12,
+      final: 10.5,
     });
     expect(Number((result.stages.baseline - marginalSavings).toFixed(2))).toBe(result.stages.final);
   });
@@ -175,7 +181,7 @@ describe("deterministic cost engine", () => {
     const result = calculateLineCost(line, 0);
     expect(result.recommendedModel).toBe("Mistral 5 Nano");
     expect(result.downgradeSavings).toBe(0);
-    expect(result.monthlySavings).toBe(1.7);
+    expect(result.monthlySavings).toBe(2.04);
     expect(result.reason).toContain("costs more than the current model");
     expect(Number((result.stages.baseline - result.monthlySavings).toFixed(2))).toBe(result.stages.final);
   });

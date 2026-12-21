@@ -24,6 +24,7 @@ export interface ModelCatalogueEntry {
   price: ModelPrice;
   pricingSource: string;
   qualitySource: string;
+  pricingNote?: string;
 }
 
 const OPENAI_PRICING = "https://developers.openai.com/api/docs/pricing";
@@ -46,6 +47,7 @@ export const MODEL_CATALOGUE: readonly ModelCatalogueEntry[] = [
       inputPerMillion: 8,
       outputPerMillion: 40,
       cacheReadPerMillion: 0.4,
+      cacheWritePerMillion: 10,
       batchInputPerMillion: 4,
       batchOutputPerMillion: 20,
     },
@@ -61,6 +63,7 @@ export const MODEL_CATALOGUE: readonly ModelCatalogueEntry[] = [
       inputPerMillion: 2,
       outputPerMillion: 10,
       cacheReadPerMillion: 0.1,
+      cacheWritePerMillion: 2.5,
       batchInputPerMillion: 1,
       batchOutputPerMillion: 5,
     },
@@ -76,6 +79,7 @@ export const MODEL_CATALOGUE: readonly ModelCatalogueEntry[] = [
       inputPerMillion: 0.1,
       outputPerMillion: 0.5,
       cacheReadPerMillion: 0.01,
+      cacheWritePerMillion: 0.125,
       batchInputPerMillion: 0.05,
       batchOutputPerMillion: 0.25,
     },
@@ -146,6 +150,7 @@ export const MODEL_CATALOGUE: readonly ModelCatalogueEntry[] = [
     },
     pricingSource: GEMINI_PRICING,
     qualitySource: ARTIFICIAL_ANALYSIS,
+    pricingNote: "TODO: verify this model ID and its published input/output rates against Google's current official pricing page.",
   },
   {
     id: "gemini-helium",
@@ -161,6 +166,7 @@ export const MODEL_CATALOGUE: readonly ModelCatalogueEntry[] = [
     },
     pricingSource: GEMINI_PRICING,
     qualitySource: ARTIFICIAL_ANALYSIS,
+    pricingNote: "TODO: verify this model ID and its published input/output rates against Google's current official pricing page.",
   },
   {
     id: "gemini-3.5-flash-lite",
@@ -176,6 +182,7 @@ export const MODEL_CATALOGUE: readonly ModelCatalogueEntry[] = [
     },
     pricingSource: GEMINI_PRICING,
     qualitySource: ARTIFICIAL_ANALYSIS,
+    pricingNote: "TODO: verify this model ID and its published input/output rates against Google's current official pricing page.",
   },
 
   {
@@ -186,7 +193,7 @@ export const MODEL_CATALOGUE: readonly ModelCatalogueEntry[] = [
     price: {
       inputPerMillion: 0.7,
       outputPerMillion: 2.1,
-      batchInputPerMillion: 0.07,
+      cacheReadPerMillion: 0.07,
     },
     pricingSource: MISTRAL_PRICING,
     qualitySource: ARTIFICIAL_ANALYSIS,
@@ -205,7 +212,11 @@ export const MODEL_CATALOGUE: readonly ModelCatalogueEntry[] = [
     name: "Mistral 5 Nano",
     provider: "Mistral",
     tier: "small",
-    price: { inputPerMillion: 0.105, outputPerMillion: 0.105 },
+    price: {
+      inputPerMillion: 0.105,
+      outputPerMillion: 0.3,
+      cacheReadPerMillion: 0.0125,
+    },
     pricingSource: MISTRAL_PRICING,
     qualitySource: ARTIFICIAL_ANALYSIS,
   },
@@ -219,8 +230,6 @@ export const MODEL_CATALOGUE: readonly ModelCatalogueEntry[] = [
       inputPerMillion: 0.66,
       outputPerMillion: 1.98,
       cacheReadPerMillion: 0.022,
-      batchInputPerMillion: 0.33,
-      batchOutputPerMillion: 0.99,
     },
     pricingSource: DEEPSEEK_PRICING,
     qualitySource: ARTIFICIAL_ANALYSIS,
@@ -234,8 +243,6 @@ export const MODEL_CATALOGUE: readonly ModelCatalogueEntry[] = [
       inputPerMillion: 0.15,
       outputPerMillion: 0.6,
       cacheReadPerMillion: 0.003,
-      batchInputPerMillion: 0.075,
-      batchOutputPerMillion: 0.3,
     },
     pricingSource: DEEPSEEK_PRICING,
     qualitySource: ARTIFICIAL_ANALYSIS,
@@ -249,8 +256,6 @@ export const MODEL_CATALOGUE: readonly ModelCatalogueEntry[] = [
       inputPerMillion: 0.15,
       outputPerMillion: 0.6,
       cacheReadPerMillion: 0.003,
-      batchInputPerMillion: 0.075,
-      batchOutputPerMillion: 0.3,
     },
     pricingSource: DEEPSEEK_PRICING,
     qualitySource: ARTIFICIAL_ANALYSIS,

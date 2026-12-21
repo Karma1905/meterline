@@ -1,14 +1,14 @@
 # Pricing Sources
 
-Checked: 2026-12-18
+Checked: 2026-12-21
 
 All prices below are USD per 1 million tokens unless marked otherwise. Prices are a versioned snapshot used for reproducible estimates. Users should re-check provider pages before production use because provider rates can change.
 
 ## OpenAI
 
-- GPT-6.3 Astra: input $8.00 / output $40.00 / cached input $0.40 — https://developers.openai.com/api/docs/pricing — checked 2026-12-18
-- GPT-6.2 Sol: input $2.00 / output $10.00 / cached input $0.10 — https://developers.openai.com/api/docs/pricing — checked 2026-12-18
-- GPT-6 Luna: input $0.10 / output $0.50 / cached input $0.01 — https://developers.openai.com/api/docs/pricing — checked 2026-12-18
+- GPT-6.3 Astra: input $8.00 / output $40.00 / cached input $0.40 / 30-minute cache write $10.00 — https://developers.openai.com/api/docs/pricing — checked 2026-12-21
+- GPT-6.2 Sol: input $2.00 / output $10.00 / cached input $0.10 / 30-minute cache write $2.50 — https://developers.openai.com/api/docs/pricing — checked 2026-12-21. The cached-input rate is $0.10/M for the standard short-context rate shown by the source.
+- GPT-6 Luna: input $0.10 / output $0.50 / cached input $0.01 / 30-minute cache write $0.125 — https://developers.openai.com/api/docs/pricing — checked 2026-12-21
 - Batch pricing: 50% of standard on the catalogue snapshot for supported models — https://developers.openai.com/api/docs/pricing — checked 2026-12-18
 
 ## Anthropic
@@ -21,31 +21,32 @@ All prices below are USD per 1 million tokens unless marked otherwise. Prices ar
 
 ## Google Gemini
 
-- Gemini 4 Carbon: input $4.00 / output $20.00 / implicit cache read $0.20 — https://aistudio.google.com/docs/pricing — checked 2026-12-18
-- Gemini Helium: input $1.50 / output $7.50 / implicit cache read $0.075 — https://aistudio.google.com/docs/pricing — checked 2026-12-18
-- Gemini 3.5 Flash-Lite: input $0.30 / output $2.50 / cache read $0.03 — https://aistudio.google.com/docs/pricing — checked 2026-12-18
-- Batch API: 50% of standard token prices for supported models — https://aistudio.google.com/docs/pricing — checked 2026-12-18
+- TODO: verify Gemini 4 Carbon model ID, input $4.00, output $20.00, cache read $0.20, and batch rates against the current official Google pricing page.
+- TODO: verify Gemini Helium model ID, input $1.50, output $7.50, cache read $0.075, and batch rates against the current official Google pricing page.
+- TODO: verify Gemini 3.5 Flash-Lite model ID, input $0.30, output $2.50, cache read $0.03, and batch rates against the current official Google pricing page.
+- Until verified, Google model options visibly carry a TODO note; those estimates should not be used as production pricing.
 
 ## Mistral
 
-- Mistral Large 4: $0.70 per million input tokens listed as standard / $0.07 batch — https://docs.mistral.ai/inference/pricing — checked 2026-12-18
-- Mistral Small 4: $0.15 per million standard tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-18
-- Mistral 5 Nano: $0.105 per million standard tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-18
+- Mistral Large 4: input $0.70 / cached input $0.07 / output $2.10 — https://docs.mistral.ai/inference/pricing — checked 2026-12-21
+- Mistral Small 4: input $0.15 / output $0.60 — https://docs.mistral.ai/inference/pricing — checked 2026-12-21
+- Mistral 5 Nano: input $0.105 / cached input $0.0125 / output $0.30 — https://docs.mistral.ai/inference/pricing — checked 2026-12-21
 
-The Mistral generalist table is presented by model without separate input/output columns in the source snapshot. The engine currently uses that standard value conservatively for both input and output where separate values are unavailable. This assumption is visible in the estimate and must be replaced when Mistral provides verified split output pricing.
+Mistral's current official generalist pricing table gives separate input, cached-input, and output columns. The catalogue uses those published values; Mistral output rates are not estimated from input rates. The earlier Mistral Large 4 `$0.07 batch` entry was a misread of the cached-input column and has been removed from batch pricing.
 
 ## DeepSeek
 
-- DeepSeek V4 Pro: off-peak cache miss input $0.66 / output $1.98 / cache hit $0.022 — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-18
-- DeepSeek V4.1 Flash: off-peak cache miss input $0.15 / output $0.60 / cache hit $0.003 — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-18
-- DeepSeek V4.1 Flash 1214: off-peak cache miss input $0.15 / output $0.60 / cache hit $0.003 — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-18
-- The catalogue uses off-peak rates and explicitly does not present peak-time estimates as guaranteed savings — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-18
+- DeepSeek V4 Pro: off-peak cache miss input $0.66 / output $1.98 / cache hit $0.022 — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-21
+- DeepSeek V4.1 Flash: off-peak cache miss input $0.15 / output $0.60 / cache hit $0.003 — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-21; the catalogue model ID is a legacy alias.
+- DeepSeek V4.1 Flash 1214: off-peak cache miss input $0.15 / output $0.60 / cache hit $0.003 — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-21
+- The catalogue uses off-peak rates and explicitly does not present peak-time estimates as guaranteed savings — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-21
+- DeepSeek's official token pricing page does not publish batch token rates for these models. The catalogue's earlier inferred 50%-batch fields were removed; no DeepSeek batch savings are calculated.
 
 ## Together AI
 
-- Kimi K3.1 Pro: input $2.00 / output $10.00 / cached input $0.20 — https://www.together.ai/pricing — checked 2026-12-18
-- GLM-5.3: input $1.26 / output $3.96 / cached input $0.234 — https://www.together.ai/pricing — checked 2026-12-18
-- DeepSeek V4.1 Flash 1214: input $0.24 / output $0.96 / cached input $0.0048 — https://www.together.ai/pricing — checked 2026-12-18
+- Kimi K3.1 Pro: input $2.00 / output $10.00 / cached input $0.20 — https://www.together.ai/pricing — checked 2026-12-21
+- GLM-5.3: input $1.26 / output $3.96 / cached input $0.234 — https://www.together.ai/pricing — checked 2026-12-21
+- DeepSeek V4.1 Flash 1214: input $0.24 / output $0.96 / cached input $0.0048 — https://www.together.ai/pricing — checked 2026-12-21
 
 ## Cross-provider benchmark reference
 
@@ -54,6 +55,7 @@ The Mistral generalist table is presented by model without separate input/output
 ## Catalogue assumptions
 
 - Prices are snapshot data, not live quotes.
+- TODO: verify the Google model IDs and every Google input, output, cache, and batch price against a current official pricing page. Those catalogue estimates are visibly marked TODO in the model options until verified.
 - US/global standard routes are assumed unless the provider page explicitly says otherwise.
 - Batch and cache fields remain provider-specific.
 - Missing provider cache or batch pricing is left null rather than invented.

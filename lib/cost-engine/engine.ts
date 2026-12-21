@@ -135,6 +135,20 @@ export function calculateCacheSavingsForSegment(
   return roundCurrency(Math.max(0, repeatedStandard - cacheReads - cacheWrite));
 }
 
+export function calculateBatchSavingsForSegment(
+  line: WorkloadLine,
+  model: ModelCatalogueEntry,
+  requestShare: number,
+): number {
+  const price = model.price;
+  if (!price.batchInputPerMillion || !price.batchOutputPerMillion) return 0;
+  const eligibleRequests = line.requestsPerMonth * line.batchEligibleShare * requestShare;
+  const uncachedInputTokens = line.averageInputTokens * (1 - line.repeatedPrefixShare);
+  const inputSavings = uncachedInputTokens * eligibleRequests * (price.inputPerMillion - price.batchInputPerMillion) / 1_000_000;
+  const outputSavings = line.averageOutputTokens * eligibleRequests * (price.outputPerMillion - price.batchOutputPerMillion) / 1_000_000;
+  return roundCurrency(Math.max(0, inputSavings + outputSavings));
+}
+
 export function calculateLineCost(
   line: WorkloadLine,
   lineIndex: number,
@@ -192,12 +206,11 @@ export function calculateLineCost(
 
   let batchSavingsRaw = 0;
   for (const segment of routedSegments) {
-    const price = segment.model.price;
-    if (!price.batchInputPerMillion || !price.batchOutputPerMillion) continue;
-    const eligibleRequests = line.requestsPerMonth * line.batchEligibleShare * segment.requestShare;
-    const uncachedInputTokens = line.averageInputTokens * (1 - line.repeatedPrefixShare);
-    batchSavingsRaw += uncachedInputTokens * eligibleRequests * (price.inputPerMillion - price.batchInputPerMillion) / 1_000_000;
-    batchSavingsRaw += line.averageOutputTokens * eligibleRequests * (price.outputPerMillion - price.batchOutputPerMillion) / 1_000_000;
+    batchSavingsRaw += calculateBatchSavingsForSegment(
+      line,
+      segment.model,
+      segment.requestShare,
+    );
   }
   const batchSavings = roundCurrency(Math.min(afterCaching, Math.max(0, batchSavingsRaw)));
   const afterBatch = roundCurrency(afterCaching - batchSavings);
@@ -220,7 +233,9 @@ export function calculateLineCost(
       model,
       monthlyCost: calculateStandardCost(line, model),
       qualityTier: model.tier,
-      tradeOff: tradeOff(model),
+      tradeOff: model.pricingNote
+        ? `${tradeOff(model)} ${model.pricingNote}`
+        : tradeOff(model),
     }))
     .sort((left, right) => left.monthlyCost - right.monthlyCost)
     .slice(0, 3);

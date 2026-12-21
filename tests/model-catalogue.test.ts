@@ -66,6 +66,22 @@ describe("model catalogue", () => {
     expect(getModelTierForTask(mistralLarge, "agents")).toBe("mid-tier");
     expect(mistralLarge.tier).toBe("mid-tier");
   });
+
+  it("keeps cache, batch, and provisional Google prices explicitly sourced", () => {
+    const sol = getModelById("gpt-6.2-sol")!;
+    const mistralLarge = getModelById("mistral-large-4")!;
+    const mistralNano = getModelById("mistral-5-nano")!;
+    const deepseek = getModelById("deepseek-v4-pro")!;
+    const google = getModelById("gemini-4-carbon")!;
+    expect(sol.price.cacheReadPerMillion).toBe(0.1);
+    expect(sol.price.cacheWritePerMillion).toBe(2.5);
+    expect(mistralLarge.price.cacheReadPerMillion).toBe(0.07);
+    expect(mistralLarge.price.batchInputPerMillion).toBeUndefined();
+    expect(mistralNano.price.outputPerMillion).toBe(0.3);
+    expect(mistralNano.price.cacheReadPerMillion).toBe(0.0125);
+    expect(deepseek.price.batchInputPerMillion).toBeUndefined();
+    expect(google.pricingNote).toContain("TODO: verify");
+  });
 });
 
 describe("workload validation", () => {

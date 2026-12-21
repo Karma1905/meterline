@@ -260,6 +260,9 @@ export default function ResultsPanel({ report }: { report: CostReport }) {
           <p className="assumption-note">
             {report.assumptions.routingSplit}
           </p>
+          <p className="assumption-note">
+            Model rates are source snapshots. Google catalogue entries still marked TODO are provisional; Mistral input and output prices use the official separate rate columns.
+          </p>
         </aside>
       </div>
     </section>
