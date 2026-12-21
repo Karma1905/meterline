@@ -53,3 +53,7 @@ npm run typecheck
 npm test
 npm run build
 ```
+
+### Lighthouse
+
+Run recorded 2026-12-21 on the deployed app at <https://meterline-9ini.vercel.app/>: Performance **83**, Accessibility **100**, Best Practices **100**, SEO **100**. The device profile is not shown in the supplied screenshot. Lighthouse warned that Chrome extensions affected the performance result; Performance is 2 points below the assignment target of 85, so rerun without extensions for a clean measurement.
