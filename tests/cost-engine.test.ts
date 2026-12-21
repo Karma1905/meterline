@@ -82,6 +82,16 @@ describe("deterministic cost engine", () => {
     expect(result.routingSavings).toBe(1.76);
   });
 
+  it("routes only the easy share while retaining the frontier recommendation", () => {
+    const result = calculateLineCost({
+      ...chatLine,
+      qualityRequirement: "must-stay-frontier",
+    }, 0);
+    expect(result.recommendedModel).toBe("DeepSeek V4 Pro");
+    expect(result.routingSavings).toBe(16.42);
+    expect(result.stages.afterRouting).toBe(48.52);
+  });
+
   it("adds exactly 20 percent committed capacity after prior levers", () => {
     const report = calculateCostReport([chatLine]);
     const line = report.lines[0];

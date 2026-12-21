@@ -1,41 +1,53 @@
-# Automated test inventory
+# Automated tests
 
-Run the complete suite with `npm test` (`vitest run`). Tests are implemented with Vitest.
+Run the complete suite with `npm test` (`vitest run`). The listed files use Vitest. There are 38 test cases in total.
 
 ## Cost-engine tests — `tests/cost-engine.test.ts`
 
-- `calculates current monthly token cost`: verifies token-volume pricing against a concrete expected total.
-- `keeps frontier workloads on a frontier model`: checks the quality constraint.
+- `calculates current monthly token cost`: verifies the exact current monthly cost.
+- `keeps frontier workloads on a frontier model`: checks the selected tier constraint.
 - `chooses the cheapest qualifying model for good-enough quality`: checks model selection.
-- `calculates prompt caching only when the model has cache pricing`: checks cache-priced models.
-- `charges a cache write once per assumed cache lifetime, not per request`: checks the one-write cache model.
-- `calculates batch savings only for the batch-eligible share`: checks batch scope.
-- `applies the exact 30 percent routing reduction before later levers`: checks routing at an exact value.
-- `adds exactly 20 percent committed capacity after prior levers`: checks capacity arithmetic.
-- `does not double-count cache and batch savings`: checks exact cache and batch savings for disjoint repeated and uncached input shares.
-- `reports capacity savings for an already-efficient model`: checks the exact 20% capacity amount and total savings.
-- `keeps report totals equal to the sum of line totals`: checks aggregate totals.
-- `does not price unknown current model IDs`: checks unknown model behavior and zero stages.
-- `preserves baseline minus marginal levers equals final cost`: verifies stage order and the exact total identity.
-- `keeps the current model when the quality-eligible replacement is more expensive`: verifies no negative downgrade and preserves the cost identity.
+- `calculates prompt caching only when the model has cache pricing`: checks caching across selected routed models.
+- `charges a cache write once per assumed cache lifetime, not per request`: checks the single-write assumption.
+- `calculates batch savings only for the batch-eligible share`: checks exact batch values at 100% and 25% eligible request shares.
+- `applies the exact 30 percent routing reduction before later levers`: checks the exact routing marginal.
+- `routes only the easy share while retaining the frontier recommendation`: checks routing with `must-stay-frontier` selected.
+- `adds exactly 20 percent committed capacity after prior levers`: checks the capacity discount.
+- `does not double-count cache and batch savings`: checks exact disjoint repeated-prefix and uncached batch shares, and confirms DeepSeek has no inferred batch price.
+- `reports capacity savings for an already-efficient model`: checks the exact capacity savings amount.
+- `keeps report totals equal to the sum of line totals`: checks multi-line aggregation.
+- `does not price unknown current model IDs`: checks a zero baseline and zero lever stages.
+- `preserves baseline minus marginal levers equals final cost`: checks the ordered stage values and identity.
+- `keeps the current model when the quality-eligible replacement is more expensive`: checks the no-upgrade rule and cost identity.
 
 ## LLM-output-validation tests — `tests/model-catalogue.test.ts`
 
-- `accepts valid structured LLM JSON`: validates a schema-valid extraction response.
-- `rejects invalid JSON and invalid workload fields`: checks malformed JSON and out-of-range values.
+- `accepts valid structured LLM JSON`: accepts a schema-valid intake result.
+- `rejects invalid JSON and invalid workload fields`: rejects malformed output and invalid fields.
 
-Additional catalogue tests cover provider coverage, task tier eligibility, unique IDs, positive prices, model lookup, official cache/batch fields, and provisional pricing TODOs. Workload/report validation tests cover valid and invalid field bounds, save-request fields, and rejection of client-sent totals.
+## Catalogue, workload, report, and signup validation — `tests/model-catalogue.test.ts`
 
-## Signup validation tests — `tests/model-catalogue.test.ts`
-
-- `accepts the supported price-alert and capacity-call signups`: checks both CTA kinds.
-- `rejects unsupported signup types and invalid email`: checks the signup request contract.
+- `covers every required provider`: checks provider coverage.
+- `has three catalogue entries for every required provider`: checks at least three entries per provider.
+- `has unique model IDs`: checks identifier uniqueness.
+- `only contains positive input and output prices`: checks positive rates and HTTPS source URLs.
+- `supports lookup by ID and tier`: checks catalogue lookup.
+- `applies task-specific tier eligibility and keeps Mistral Large 4 mid-tier`: checks task filters and the resolved Mistral tier.
+- `keeps cache, batch, and provisional Google prices explicitly sourced`: checks corrected cache/batch fields and Google TODO labels.
+- `accepts a valid workload line`: checks a valid workload entry.
+- `rejects invalid repeated-prefix and batch shares`: checks share bounds.
+- `rejects workloads with no lines or more than 20 lines`: checks workload count bounds.
+- `accepts plain-English input within the length limit`: checks valid prose input.
+- `accepts a valid public report and lead`: checks report and lead schemas.
+- `rejects invalid email and negative savings`: checks invalid values.
+- `accepts the complete save-report payload`: checks the workload-lines-based report submission contract.
+- `rejects client-sent calculated report totals`: checks that submitted totals are refused.
+- `accepts the supported price-alert and capacity-call signups`: checks both CTA request types.
+- `rejects unsupported signup types and invalid email`: checks invalid signup values.
 
 ## Persistent abuse-store tests — `tests/abuse-store.test.ts`
 
-- `calls the persistent per-IP rate-limit RPC with the route window`: checks the Supabase RPC and its request window.
-- `returns a rejected global budget reservation`: checks a cap rejection result.
+- `calls the persistent per-IP rate-limit RPC with the route window`: checks Supabase rate-limit arguments.
+- `returns a rejected global budget reservation`: checks a denied global cap reservation.
 - `settles a reservation through the shared budget RPC`: checks budget adjustment.
-- `fails closed when Supabase protection is not configured`: checks missing storage behavior.
-
-There are currently 37 test cases total, including 14 cost-engine tests and two LLM-output-validation tests.
+- `fails closed when Supabase protection is not configured`: checks missing protection storage.

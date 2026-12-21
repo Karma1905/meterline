@@ -34,6 +34,7 @@ If Resend variables are absent, the report is still saved but `emailSent` is fal
 
 - Report and lead submissions are limited to five requests per IP per ten minutes using a persistent Supabase RPC.
 - Intake is limited to ten requests per IP per minute and shares a global daily estimated spend cap across the configured provider key.
+- Price-alert and capacity-call signups are limited to five requests per IP per ten minutes and are stored in `meterline_signups`.
 - Email and optional fields are validated with Zod and maximum lengths.
 - Supabase lead reads are blocked by RLS in [supabase/schema.sql](supabase/schema.sql); lead access requires server-side service-role code.
 - Public report routes contain cost/model data only. Email, company name, role, and spend band are not stored in `public_report` JSON.
