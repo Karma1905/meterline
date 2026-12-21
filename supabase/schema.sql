@@ -30,6 +30,13 @@ alter table public.meterline_reports enable row level security;
 alter table public.meterline_leads enable row level security;
 alter table public.meterline_signups enable row level security;
 
+-- Table grants and RLS are separate. The app accesses these tables only from
+-- server routes using the Supabase secret/service-role key.
+grant usage on schema public to service_role;
+grant select, insert on public.meterline_reports to service_role;
+grant insert on public.meterline_leads to service_role;
+grant insert on public.meterline_signups to service_role;
+
 create policy "Public report records can be read"
   on public.meterline_reports
   for select

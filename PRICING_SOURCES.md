@@ -21,10 +21,10 @@ All prices below are USD per 1 million tokens unless marked otherwise. Prices ar
 
 ## Google Gemini
 
-- TODO: verify Gemini 4 Carbon model ID, input $4.00, output $20.00, cache read $0.20, and batch rates against the current official Google pricing page.
-- TODO: verify Gemini Helium model ID, input $1.50, output $7.50, cache read $0.075, and batch rates against the current official Google pricing page.
-- TODO: verify Gemini 3.5 Flash-Lite model ID, input $0.30, output $2.50, cache read $0.03, and batch rates against the current official Google pricing page.
-- Until verified, Google model options visibly carry a TODO note; those estimates should not be used as production pricing.
+- Gemini 4 Carbon (`gemini-4-carbon`): standard input $4.00 / output $20.00 / implicit cache read $0.20; batch input $2.00 / output $10.00 / implicit cache read $0.10 — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-21.
+- Gemini Helium (`gemini-helium`): standard input $1.50 / output $7.50 / implicit cache read $0.075; batch input $0.75 / output $3.75 / implicit cache read $0.0375 — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-21.
+- Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`): standard input $0.30 / output $2.50 / context cache read $0.03; batch input $0.15 / output $1.25 / cache read $0.015 — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-21. Google also lists a separate $1.00 per million tokens per hour cache storage charge; the catalogue does not model storage duration.
+- Gemini Carbon and Helium support implicit caching only. Flash-Lite has context caching with an hourly storage charge. The catalogue models token rates only and excludes Google Search/Maps grounding charges.
 
 ## Mistral
 
@@ -55,7 +55,7 @@ Mistral's current official generalist pricing table gives separate input, cached
 ## Catalogue assumptions
 
 - Prices are snapshot data, not live quotes.
-- TODO: verify the Google model IDs and every Google input, output, cache, and batch price against a current official pricing page. Those catalogue estimates are visibly marked TODO in the model options until verified.
+- Google model IDs and standard/batch token prices are checked against the official pricing page above. Prices remain a dated snapshot; re-check the page before production use.
 - US/global standard routes are assumed unless the provider page explicitly says otherwise.
 - Batch and cache fields remain provider-specific.
 - Missing provider cache or batch pricing is left null rather than invented.

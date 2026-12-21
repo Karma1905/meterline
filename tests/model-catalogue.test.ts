@@ -68,7 +68,7 @@ describe("model catalogue", () => {
     expect(mistralLarge.tier).toBe("mid-tier");
   });
 
-  it("keeps cache, batch, and provisional Google prices explicitly sourced", () => {
+  it("keeps cache, batch, and Google prices explicitly sourced", () => {
     const sol = getModelById("gpt-6.2-sol")!;
     const mistralLarge = getModelById("mistral-large-4")!;
     const mistralNano = getModelById("mistral-5-nano")!;
@@ -81,7 +81,7 @@ describe("model catalogue", () => {
     expect(mistralNano.price.outputPerMillion).toBe(0.3);
     expect(mistralNano.price.cacheReadPerMillion).toBe(0.0125);
     expect(deepseek.price.batchInputPerMillion).toBeUndefined();
-    expect(google.pricingNote).toContain("TODO: verify");
+    expect(google.pricingNote).toContain("verified 2026-12-21");
   });
 });
 

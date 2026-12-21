@@ -297,7 +297,7 @@ export default function ResultsPanel({ report, workloadLines }: { report: CostRe
             {report.assumptions.routingSplit}
           </p>
           <p className="assumption-note">
-            Model rates are source snapshots. Google catalogue entries still marked TODO are provisional; Mistral input and output prices use the official separate rate columns.
+            Model rates are source snapshots. Google cache storage and grounding tool charges are excluded; Mistral input and output prices use the official separate rate columns.
           </p>
         </aside>
       </div>

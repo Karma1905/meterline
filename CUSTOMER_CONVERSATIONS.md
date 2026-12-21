@@ -1,5 +1,7 @@
 # Customer conversations
 
+**Status: Not completed.** No real customer identities, spend amounts, or quotes have been added. These sections must be filled only from consented 10–15 minute conversations. Do not invent evidence.
+
 **Use this template only for real conversations. Do not fabricate names, spend, quotes, or findings. Obtain consent before recording or sharing identifiable details.**
 
 ## Conversation 1

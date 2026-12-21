@@ -16,4 +16,4 @@ The current repository has no analytics instrumentation, so first add privacy-co
 
 ## Direction-change threshold
 
-Set an initial decision threshold after a real baseline exists: if fewer than 10% of result viewers save/share or request a call after at least 100 completed result views, interview users and revise the value proposition before adding acquisition volume. This is a proposed threshold, not an observed metric. [FILL IN: replace with the threshold you would actually use]
+Set an initial decision threshold after a real baseline exists: if fewer than 10% of result viewers save/share or request a call after at least 100 completed result views, interview users and revise the value proposition before adding acquisition volume. This is a proposed threshold, not an observed metric.

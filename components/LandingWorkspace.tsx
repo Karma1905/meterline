@@ -368,7 +368,7 @@ export default function LandingWorkspace() {
                             >
                               {providerModels.map((model) => (
                                 <option key={model.id} value={model.id}>
-                                  {model.name}{model.pricingNote ? " — pricing TODO" : ""}
+                                  {model.name}{model.pricingNote ? " — pricing note" : ""}
                                 </option>
                               ))}
                             </select>

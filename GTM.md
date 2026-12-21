@@ -15,7 +15,15 @@ Participate by answering cost-comparison questions with transparent assumptions 
 
 ## 30-day plan, no budget
 
-**Days 1–5:** validate the problem in five short conversations with engineers who actually operate LLM features. [FILL IN: recruit participants and record consented evidence.] **Days 6–10:** refine the calculator copy and publish a walkthrough using a synthetic workload clearly labelled as an example. **Days 11–20:** answer three relevant community questions each weekday, share the walkthrough only where allowed, and offer opt-in workload reviews. **Days 21–30:** run two no-cost live walkthroughs, follow up with opt-in users, and send 50 individually relevant messages to engineers who publicly discuss production LLM costs; stop if the outreach is unwelcome. Target 25 completed reports from community posts, 25 from walkthroughs, and 50 from direct outreach and referrals, for 100 total. These are goals, not observed users or guaranteed conversion. Track funnel events and report conversion; do not claim 100 users until analytics confirms it.
+**Days 1–5:** recruit five engineers who operate LLM features and conduct three real 10–15 minute conversations. Record consented quotes, spend ranges, and product changes before publishing evidence.
+
+**Days 6–10:** refine the calculator copy and publish a walkthrough using a synthetic workload clearly labelled as an example.
+
+**Days 11–20:** answer three relevant community questions each weekday, share the walkthrough only where community rules allow it, and offer opt-in workload reviews.
+
+**Days 21–30:** run two no-cost live walkthroughs, follow up with opt-in users, and send 50 individually relevant messages to engineers who publicly discuss production LLM costs. Stop if outreach is unwelcome.
+
+Target 25 completed reports from community posts, 25 from walkthroughs, and 50 from direct outreach and referrals, for 100 total. These are goals, not observed users or guaranteed conversion. Track the full funnel and do not claim 100 users until analytics confirms it.
 
 ## Meterline-specific distribution
 

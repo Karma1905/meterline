@@ -150,7 +150,7 @@ export const MODEL_CATALOGUE: readonly ModelCatalogueEntry[] = [
     },
     pricingSource: GEMINI_PRICING,
     qualitySource: ARTIFICIAL_ANALYSIS,
-    pricingNote: "TODO: verify this model ID and its published input/output rates against Google's current official pricing page.",
+    pricingNote: "Google standard and batch rates verified 2026-12-21; context caching is implicit only.",
   },
   {
     id: "gemini-helium",
@@ -166,7 +166,7 @@ export const MODEL_CATALOGUE: readonly ModelCatalogueEntry[] = [
     },
     pricingSource: GEMINI_PRICING,
     qualitySource: ARTIFICIAL_ANALYSIS,
-    pricingNote: "TODO: verify this model ID and its published input/output rates against Google's current official pricing page.",
+    pricingNote: "Google standard and batch rates verified 2026-12-21; context caching is implicit only.",
   },
   {
     id: "gemini-3.5-flash-lite",
@@ -182,7 +182,7 @@ export const MODEL_CATALOGUE: readonly ModelCatalogueEntry[] = [
     },
     pricingSource: GEMINI_PRICING,
     qualitySource: ARTIFICIAL_ANALYSIS,
-    pricingNote: "TODO: verify this model ID and its published input/output rates against Google's current official pricing page.",
+    pricingNote: "Google standard and batch rates verified 2026-12-21; context caching is available, with separate storage charges.",
   },
 
   {

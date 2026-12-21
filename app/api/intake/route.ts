@@ -10,6 +10,70 @@ import {
 
 const MAX_INTAKE_OUTPUT_TOKENS = 4096;
 
+const intakeJsonSchema = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    lines: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          provider: {
+            type: "string",
+            enum: ["OpenAI", "Anthropic", "Google Gemini", "Mistral", "DeepSeek", "Groq", "Together"],
+          },
+          model: { type: "string" },
+          requestsPerMonth: { type: "integer" },
+          averageInputTokens: { type: "integer" },
+          averageOutputTokens: { type: "integer" },
+          taskType: {
+            type: "string",
+            enum: ["chat", "classification", "summarisation", "code", "rag", "agents"],
+          },
+          qualityRequirement: {
+            type: "string",
+            enum: ["must-stay-frontier", "good-enough", "cheapest"],
+          },
+          repeatedPrefixShare: { type: "number" },
+          batchEligibleShare: { type: "number" },
+          inferredFields: {
+            type: "array",
+            items: {
+              type: "string",
+              enum: [
+                "provider",
+                "model",
+                "requestsPerMonth",
+                "averageInputTokens",
+                "averageOutputTokens",
+                "taskType",
+                "qualityRequirement",
+                "repeatedPrefixShare",
+                "batchEligibleShare",
+              ],
+            },
+          },
+        },
+        required: [
+          "provider",
+          "model",
+          "requestsPerMonth",
+          "averageInputTokens",
+          "averageOutputTokens",
+          "taskType",
+          "qualityRequirement",
+          "repeatedPrefixShare",
+          "batchEligibleShare",
+          "inferredFields",
+        ],
+      },
+    },
+  },
+  required: ["lines"],
+} as const;
+
 function getClientIp(request: NextRequest): string {
   return (
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
@@ -109,8 +173,15 @@ ${input.data.description}`;
         body: JSON.stringify({
           model,
           temperature: 0,
-          max_tokens: MAX_INTAKE_OUTPUT_TOKENS,
-          response_format: { type: "json_object" },
+          max_completion_tokens: MAX_INTAKE_OUTPUT_TOKENS,
+          response_format: {
+            type: "json_schema",
+            json_schema: {
+              name: "workload_intake",
+              strict: true,
+              schema: intakeJsonSchema,
+            },
+          },
           messages: [
             {
               role: "system",
@@ -120,17 +191,19 @@ ${input.data.description}`;
             { role: "user", content: prompt },
           ],
         }),
-        signal: AbortSignal.timeout(8_000),
+        signal: AbortSignal.timeout(30_000),
       },
     );
 
     if (!response.ok) {
+      const providerError = (await response.text()).slice(0, 500);
       await adjustDailyLlmBudget(-reservedUsd);
       reserved = false;
       return NextResponse.json(
         {
-          error:
-            "The AI provider timed out or failed. Your manual workload form is ready to use.",
+          error: process.env.NODE_ENV === "development"
+            ? `AI provider returned HTTP ${response.status}: ${providerError || "no error details"}`
+            : "The AI provider timed out or failed. Your manual workload form is ready to use.",
         },
         { status: 502 },
       );

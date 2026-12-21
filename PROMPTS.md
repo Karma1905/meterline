@@ -92,7 +92,7 @@ The implementation is in [lib/validation/workload.ts](lib/validation/workload.ts
 ## Why this prompt is structured this way
 
 - A zero-temperature request makes the extraction format more repeatable.
-- JSON mode requests structured output instead of free-form prose.
+- A strict JSON Schema response format constrains the returned structure instead of relying on prompt wording alone.
 - The schema lists enum values so provider, task, and quality labels remain controlled.
 - Numeric limits prevent extreme or nonsensical values.
 - `inferredFields` lets the UI show exactly which values need review.

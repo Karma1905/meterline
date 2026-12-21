@@ -33,7 +33,7 @@ Run the complete suite with `npm test` (`vitest run`). The listed files use Vite
 - `only contains positive input and output prices`: checks positive rates and HTTPS source URLs.
 - `supports lookup by ID and tier`: checks catalogue lookup.
 - `applies task-specific tier eligibility and keeps Mistral Large 4 mid-tier`: checks task filters and the resolved Mistral tier.
-- `keeps cache, batch, and provisional Google prices explicitly sourced`: checks corrected cache/batch fields and Google TODO labels.
+- `keeps cache, batch, and Google prices explicitly sourced`: checks corrected cache/batch fields and the verified Google pricing note.
 - `accepts a valid workload line`: checks a valid workload entry.
 - `rejects invalid repeated-prefix and batch shares`: checks share bounds.
 - `rejects workloads with no lines or more than 20 lines`: checks workload count bounds.

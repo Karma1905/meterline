@@ -4,11 +4,11 @@ Costwise helps engineering teams estimate LLM spend and compare model, caching, 
 
 ## Screenshots and demo
 
-- [FILL IN: path to landing page screenshot]
-- [FILL IN: path to workload review screenshot]
-- [FILL IN: path to results screenshot]
-- Demo video: [FILL IN: demo video URL]
-- Deployed app: [FILL IN: deployed URL]
+- Landing page: [screenshots/landing.png](screenshots/landing.png)
+- Workload review: [screenshots/workload-review.png](screenshots/workload-review.png)
+- Results: [screenshots/results.png](screenshots/results.png)
+- Demo video: [demo.webm](demo.webm)
+- Deployed app: pending deployment
 
 ## Quick start
 
@@ -23,19 +23,19 @@ Open http://localhost:3000. Manual analysis works without external service crede
 
 ### Environment variables
 
-| Variable | Purpose | Required for |
-| --- | --- | --- |
-| `LLM_PROVIDER_API_KEY` | Server-side key for the OpenAI-compatible intake provider | Plain-English intake |
-| `LLM_PROVIDER_BASE_URL` | Base URL for the compatible provider API | Plain-English intake |
-| `LLM_MODEL` | Model name sent to the intake provider | Plain-English intake |
-| `LLM_DAILY_SPEND_CAP_USD` | Daily intake spend guard; defaults to 5 USD | Intake guard |
-| `LLM_INPUT_COST_PER_MILLION_USD` | Input-token estimate used for budget reservations; defaults to 5 USD/M tokens | Intake guard |
-| `LLM_OUTPUT_COST_PER_MILLION_USD` | Output-token estimate used for budget reservations; defaults to 15 USD/M tokens | Intake guard |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | Saving/loading reports and persistent abuse protection |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only Supabase service role key | Saving/loading reports and persistent abuse protection |
-| `RESEND_API_KEY` | Resend transactional email key | Report email |
-| `REPORT_EMAIL_FROM` | Verified sender address | Report email |
-| `NEXT_PUBLIC_APP_URL` | Canonical deployed app origin | Public report links and metadata |
+| Variable                          | Purpose                                                                         | Required for                                           |
+| --------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `LLM_PROVIDER_API_KEY`            | Server-side key for the OpenAI-compatible intake provider                       | Plain-English intake                                   |
+| `LLM_PROVIDER_BASE_URL`           | Base URL for the compatible provider API                                        | Plain-English intake                                   |
+| `LLM_MODEL`                       | Model name sent to the intake provider                                          | Plain-English intake                                   |
+| `LLM_DAILY_SPEND_CAP_USD`         | Daily intake spend guard; defaults to 5 USD                                     | Intake guard                                           |
+| `LLM_INPUT_COST_PER_MILLION_USD`  | Input-token estimate used for budget reservations; defaults to 5 USD/M tokens   | Intake guard                                           |
+| `LLM_OUTPUT_COST_PER_MILLION_USD` | Output-token estimate used for budget reservations; defaults to 15 USD/M tokens | Intake guard                                           |
+| `NEXT_PUBLIC_SUPABASE_URL`        | Supabase project URL                                                            | Saving/loading reports and persistent abuse protection |
+| `SUPABASE_SERVICE_ROLE_KEY`       | Server-only Supabase service role key                                           | Saving/loading reports and persistent abuse protection |
+| `RESEND_API_KEY`                  | Resend transactional email key                                                  | Report email                                           |
+| `REPORT_EMAIL_FROM`               | Verified sender address                                                         | Report email                                           |
+| `NEXT_PUBLIC_APP_URL`             | Canonical deployed app origin                                                   | Public report links and metadata                       |
 
 ## Decisions
 
