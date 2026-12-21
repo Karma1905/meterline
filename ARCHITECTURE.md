@@ -16,7 +16,7 @@ flowchart TD
 
 ## Data flow
 
-The browser accepts prose or workload fields. Prose is length-checked, sent to the configured OpenAI-compatible chat completions endpoint, parsed as JSON, validated with Zod, and checked against the model catalogue. The user reviews extracted values before calculating. Manual and extracted workload lines are validated in the browser and passed to a pure TypeScript engine. Results show current spend, recommendations, and savings. Saving submits a report and lead; the public UUID page reads the report JSON and excludes lead fields.
+The browser accepts prose or workload fields. Prose is length-checked, sent to the configured OpenAI-compatible chat completions endpoint, parsed as JSON, validated with Zod, and checked against the model catalogue. The user reviews extracted values before calculating. Manual and extracted workload lines are validated in the browser and passed to a pure TypeScript engine. Results expose baseline and marginal reductions in this order: downgrade, routing, caching, batch, committed capacity. The sum of those reductions equals baseline minus final cost. Routing may also apply to a `must-stay-frontier` workload: only the configured easy share uses a task-eligible small model, and the rest remains on the selected model. A more expensive quality-eligible candidate is not adopted; an unknown current model has a zero baseline and no estimated levers. Cache write cost is charged once per distinct routed model and repeated prefix per month, as an assumed single cache lifetime. Saving submits a report and lead; the public UUID page reads the report JSON and excludes lead fields.
 
 ## Stack choices
 

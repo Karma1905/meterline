@@ -52,7 +52,7 @@ describe("deterministic cost engine", () => {
       qualityRequirement: "must-stay-frontier" as const,
     };
     const result = calculateLineCost(line, 0);
-    expect(result.cachingSavings).toBeGreaterThan(0);
+    expect(result.cachingSavings).toBe(19.29);
   });
 
   it("calculates batch savings only for the batch-eligible share", () => {
@@ -65,12 +65,12 @@ describe("deterministic cost engine", () => {
       batchEligibleShare: 1,
     };
     const result = calculateLineCost(line, 0);
-    expect(result.batchSavings).toBeGreaterThan(0);
+    expect(result.batchSavings).toBe(22.73);
   });
 
-  it("applies routing at 30 percent for workloads that allow downgrading", () => {
+  it("applies the exact 30 percent routing reduction before later levers", () => {
     const result = calculateLineCost(chatLine, 0);
-    expect(result.routingSavings).toBeGreaterThanOrEqual(0);
+    expect(result.routingSavings).toBe(2.28);
   });
 
   it("adds exactly 20 percent committed capacity after prior levers", () => {
@@ -92,7 +92,7 @@ describe("deterministic cost engine", () => {
     );
   });
 
-  it("reports honest zero savings for already-efficient work", () => {
+  it("reports capacity savings for an already-efficient model", () => {
     const cheapLine: WorkloadLine = {
       ...chatLine,
       provider: "Mistral",
@@ -102,7 +102,8 @@ describe("deterministic cost engine", () => {
       batchEligibleShare: 0,
     };
     const report = calculateCostReport([cheapLine]);
-    expect(report.capacitySavings).toBeGreaterThan(0);
+    expect(report.capacitySavings).toBe(1.7);
+    expect(report.monthlySavings).toBe(1.7);
     expect(report.optimisedMonthlyCost).toBeCloseTo(
       report.currentMonthlyCost * 0.8,
       2,
@@ -126,5 +127,43 @@ describe("deterministic cost engine", () => {
     const result = calculateLineCost(line, 0);
     expect(result.currentCost).toBe(0);
     expect(result.reason).toContain("not in the current catalogue");
+    expect(result.stages).toEqual({
+      baseline: 0,
+      afterDowngrade: 0,
+      afterRouting: 0,
+      afterCaching: 0,
+      afterBatch: 0,
+      final: 0,
+    });
+  });
+
+  it("preserves baseline minus marginal levers equals final cost", () => {
+    const result = calculateLineCost(chatLine, 0);
+    const marginalSavings = result.downgradeSavings + result.routingSavings + result.cachingSavings + result.batchSavings + result.capacitySavings;
+    expect(result.stages).toEqual({
+      baseline: 928,
+      afterDowngrade: 16.08,
+      afterRouting: 13.8,
+      afterCaching: 13.8,
+      afterBatch: 13.8,
+      final: 11.04,
+    });
+    expect(Number((result.stages.baseline - marginalSavings).toFixed(2))).toBe(result.stages.final);
+  });
+
+  it("keeps the current model when the quality-eligible replacement is more expensive", () => {
+    const line: WorkloadLine = {
+      ...chatLine,
+      model: "mistral-5-nano",
+      qualityRequirement: "must-stay-frontier",
+      repeatedPrefixShare: 0,
+      batchEligibleShare: 0,
+    };
+    const result = calculateLineCost(line, 0);
+    expect(result.recommendedModel).toBe("Mistral 5 Nano");
+    expect(result.downgradeSavings).toBe(0);
+    expect(result.monthlySavings).toBe(1.7);
+    expect(result.reason).toContain("costs more than the current model");
+    expect(Number((result.stages.baseline - result.monthlySavings).toFixed(2))).toBe(result.stages.final);
   });
 });

@@ -27,6 +27,14 @@ export interface LineCostResult {
   capacitySavings: number;
   optimisedCost: number;
   monthlySavings: number;
+  stages: {
+    baseline: number;
+    afterDowngrade: number;
+    afterRouting: number;
+    afterCaching: number;
+    afterBatch: number;
+    final: number;
+  };
   reason: string;
   topOptions: ModelOption[];
 }
@@ -102,13 +110,6 @@ export function getCheapestQualifyingModel(
     .sort((left, right) => left.cost - right.cost)[0]?.model;
 }
 
-function getRoutingTarget(line: WorkloadLine): ModelCatalogueEntry | undefined {
-  if (line.qualityRequirement === "must-stay-frontier") return undefined;
-  return getModelsByTier("small")
-    .map((model) => ({ model, cost: calculateStandardCost(line, model) }))
-    .sort((left, right) => left.cost - right.cost)[0]?.model;
-}
-
 function tradeOff(model: ModelCatalogueEntry): string {
   if (model.tier === "frontier") return "Highest confidence; highest cost.";
   if (model.tier === "mid-tier")
@@ -121,107 +122,77 @@ export function calculateLineCost(
   lineIndex: number,
 ): LineCostResult {
   const currentModel = getModelById(line.model);
-  const currentCost = currentModel
-    ? calculateStandardCost(line, currentModel)
-    : 0;
-  const recommended = getCheapestQualifyingModel(line);
-  const recommendedCost = recommended
-    ? calculateStandardCost(line, recommended)
-    : currentCost;
-  const downgradeSavings = roundCurrency(
-    Math.max(0, currentCost - recommendedCost),
-  );
+  const currentCost = currentModel ? calculateStandardCost(line, currentModel) : 0;
+  const candidate = getCheapestQualifyingModel(line);
+  const candidateCost = candidate ? calculateStandardCost(line, candidate) : currentCost;
+  // Keep the current model when the cheapest quality-eligible option costs more.
+  const recommended = currentModel && candidate && candidateCost <= currentCost
+    ? candidate
+    : currentModel;
+  const recommendedCost = recommended ? calculateStandardCost(line, recommended) : currentCost;
+  const baseline = currentCost;
+  const afterDowngrade = currentModel && recommended
+    ? Math.min(baseline, calculateStandardCost(line, recommended))
+    : baseline;
+  const downgradeSavings = roundCurrency(baseline - afterDowngrade);
 
-  let cachingSavings = 0;
-  if (recommended) {
-    const repeatedInputTokens =
-      line.averageInputTokens * line.repeatedPrefixShare;
-    const repeatedCost =
-      (repeatedInputTokens *
-        line.requestsPerMonth *
-        recommended.price.inputPerMillion) /
-      1_000_000;
-    if (recommended.price.cacheReadPerMillion) {
-      const cacheReadCost =
-        (repeatedInputTokens *
-          line.requestsPerMonth *
-          recommended.price.cacheReadPerMillion) /
-        1_000_000;
-      const cacheWriteCost = recommended.price.cacheWritePerMillion
-        ? (repeatedInputTokens *
-            line.requestsPerMonth *
-            recommended.price.cacheWritePerMillion) /
-          1_000_000
-        : 0;
-      cachingSavings = roundCurrency(
-        Math.max(0, repeatedCost - cacheReadCost - cacheWriteCost),
-      );
-    }
+  // Routing is deliberately allowed even for must-stay-frontier lines: only the
+  // configured easy share uses the small model; retained traffic keeps the selected model.
+  const routingTarget = recommended
+    ? getModelsByTier("small")
+        .filter((model) => getModelTierForTask(model, line.taskType) === "small")
+        .sort((left, right) => calculateStandardCost(line, left) - calculateStandardCost(line, right))[0]
+    : undefined;
+  const routedSegments = routingTarget && recommended && routingTarget.id !== recommended.id
+    ? [
+        { model: recommended, requestShare: 1 - ROUTING_EASY_SHARE },
+        { model: routingTarget, requestShare: ROUTING_EASY_SHARE },
+      ]
+    : recommended ? [{ model: recommended, requestShare: 1 }] : [];
+  const afterRouting = roundCurrency(Math.max(0, routedSegments.reduce(
+    (total, segment) => total + calculateStandardCost(line, segment.model) * segment.requestShare,
+    0,
+  )));
+  const routingSavings = roundCurrency(afterDowngrade - afterRouting);
+
+  let cacheSavingsRaw = 0;
+  const cachedModels = new Set<string>();
+  for (const segment of routedSegments) {
+    const price = segment.model.price;
+    if (!price.cacheReadPerMillion) continue;
+    const repeatedTokens = line.averageInputTokens * line.repeatedPrefixShare;
+    const repeatedStandard = repeatedTokens * line.requestsPerMonth * segment.requestShare * price.inputPerMillion / 1_000_000;
+    const cacheReads = repeatedTokens * line.requestsPerMonth * segment.requestShare * price.cacheReadPerMillion / 1_000_000;
+    // Assumption: one cache write per distinct model and repeated prefix per month,
+    // representing one cache lifetime; write cost is not multiplied by request count.
+    const cacheWrite = cachedModels.has(segment.model.id) || !price.cacheWritePerMillion
+      ? 0
+      : repeatedTokens * price.cacheWritePerMillion / 1_000_000;
+    cachedModels.add(segment.model.id);
+    cacheSavingsRaw += Math.max(0, repeatedStandard - cacheReads - cacheWrite);
   }
+  const cachingSavings = roundCurrency(Math.min(afterRouting, cacheSavingsRaw));
+  const afterCaching = roundCurrency(afterRouting - cachingSavings);
 
-  let batchSavings = 0;
-  if (recommended) {
-    const batchInputPrice = recommended.price.batchInputPerMillion;
-    const batchOutputPrice = recommended.price.batchOutputPerMillion;
-    if (batchInputPrice && batchOutputPrice) {
-      const eligibleRequests = line.requestsPerMonth * line.batchEligibleShare;
-      const uncachedInputTokens =
-        line.averageInputTokens * (1 - line.repeatedPrefixShare);
-      const standardBatchInputCost =
-        (uncachedInputTokens *
-          eligibleRequests *
-          recommended.price.inputPerMillion) /
-        1_000_000;
-      const batchInputCost =
-        (uncachedInputTokens * eligibleRequests * batchInputPrice) / 1_000_000;
-      const standardBatchOutputCost =
-        (line.averageOutputTokens *
-          eligibleRequests *
-          recommended.price.outputPerMillion) /
-        1_000_000;
-      const batchOutputCost =
-        (line.averageOutputTokens * eligibleRequests * batchOutputPrice) /
-        1_000_000;
-      batchSavings = roundCurrency(
-        Math.max(
-          0,
-          standardBatchInputCost +
-            standardBatchOutputCost -
-            batchInputCost -
-            batchOutputCost,
-        ),
-      );
-    }
+  let batchSavingsRaw = 0;
+  for (const segment of routedSegments) {
+    const price = segment.model.price;
+    if (!price.batchInputPerMillion || !price.batchOutputPerMillion) continue;
+    const eligibleRequests = line.requestsPerMonth * line.batchEligibleShare * segment.requestShare;
+    const uncachedInputTokens = line.averageInputTokens * (1 - line.repeatedPrefixShare);
+    batchSavingsRaw += uncachedInputTokens * eligibleRequests * (price.inputPerMillion - price.batchInputPerMillion) / 1_000_000;
+    batchSavingsRaw += line.averageOutputTokens * eligibleRequests * (price.outputPerMillion - price.batchOutputPerMillion) / 1_000_000;
   }
-
-  const costAfterCacheAndBatch = roundCurrency(
-    Math.max(0, recommendedCost - cachingSavings - batchSavings),
-  );
-  let routingSavings = 0;
-  const routingTarget = getRoutingTarget(line);
-  if (routingTarget) {
-    const routeTargetCost = calculateStandardCost(line, routingTarget);
-    routingSavings = roundCurrency(
-      Math.max(
-        0,
-        ROUTING_EASY_SHARE * (costAfterCacheAndBatch - routeTargetCost),
-      ),
-    );
-  }
-
-  const costAfterRouting = roundCurrency(
-    Math.max(0, costAfterCacheAndBatch - routingSavings),
-  );
-  const capacitySavings = roundCurrency(costAfterRouting * CAPACITY_DISCOUNT);
-  const optimisedCost = roundCurrency(
-    Math.max(0, costAfterRouting - capacitySavings),
-  );
-  const monthlySavings = roundCurrency(
-    Math.max(0, currentCost - optimisedCost),
-  );
+  const batchSavings = roundCurrency(Math.min(afterCaching, Math.max(0, batchSavingsRaw)));
+  const afterBatch = roundCurrency(afterCaching - batchSavings);
+  const capacitySavings = roundCurrency(afterBatch * CAPACITY_DISCOUNT);
+  const optimisedCost = roundCurrency(afterBatch - capacitySavings);
+  const monthlySavings = roundCurrency(baseline - optimisedCost);
 
   const reason = !currentModel
     ? `The model ID is not in the current catalogue, so no live savings are estimated.`
+    : candidate && candidateCost > currentCost
+      ? `The cheapest quality-eligible model costs more than the current model, so the current model is retained.`
     : monthlySavings === 0
       ? `This setup is already close to the cheapest qualifying option; no real savings were invented.`
       : recommended?.id === line.model
@@ -251,6 +222,14 @@ export function calculateLineCost(
     capacitySavings,
     optimisedCost,
     monthlySavings,
+    stages: {
+      baseline,
+      afterDowngrade,
+      afterRouting,
+      afterCaching,
+      afterBatch,
+      final: optimisedCost,
+    },
     reason,
     topOptions,
   };
@@ -293,7 +272,7 @@ export function calculateCostReport(lines: WorkloadLine[]): CostReport {
     routingSavings: sum("routingSavings"),
     capacitySavings: sum("capacitySavings"),
     assumptions: {
-      routingSplit: `${ROUTING_EASY_SHARE * 100}% easy traffic is routed to the cheapest small model; ${100 - ROUTING_EASY_SHARE * 100}% remains on the recommended model.`,
+      routingSplit: `${ROUTING_EASY_SHARE * 100}% easy traffic is routed to the cheapest task-eligible small model when available; ${100 - ROUTING_EASY_SHARE * 100}% remains on the selected model.`,
       capacityDiscount: CAPACITY_DISCOUNT,
     },
   };

@@ -14,9 +14,9 @@ function formatCurrency(value: number): string {
 export default function ResultsPanel({ report }: { report: CostReport }) {
   const leverData = [
     { label: "Downgrade", value: report.downgradeSavings, className: "lever-downgrade" },
+    { label: "Routing", value: report.routingSavings, className: "lever-routing" },
     { label: "Caching", value: report.cachingSavings, className: "lever-caching" },
     { label: "Batch", value: report.batchSavings, className: "lever-batch" },
-    { label: "Routing", value: report.routingSavings, className: "lever-routing" },
   ];
   const maxLever = Math.max(...leverData.map((lever) => lever.value), 1);
   const isLowSavings = report.monthlySavings < 50;
@@ -247,12 +247,14 @@ export default function ResultsPanel({ report }: { report: CostReport }) {
           </div>
 
           <div className="method-note">
-            <strong>Lever order</strong>
-            <p>1. Downgrade</p>
-            <p>2. Prompt cache</p>
-            <p>3. Batch pricing</p>
-            <p>4. 30% routing split</p>
-            <p>5. 20% capacity discount</p>
+            <strong>Lever order and marginal cost</strong>
+            <p>Baseline: {formatCurrency(report.lines.reduce((sum, line) => sum + line.stages.baseline, 0))}</p>
+            <p>1. Downgrade: −{formatCurrency(report.downgradeSavings)}</p>
+            <p>2. Routing: −{formatCurrency(report.routingSavings)}</p>
+            <p>3. Prompt cache: −{formatCurrency(report.cachingSavings)}</p>
+            <p>4. Batch pricing: −{formatCurrency(report.batchSavings)}</p>
+            <p>5. Committed capacity: −{formatCurrency(report.capacitySavings)}</p>
+            <p>Final: {formatCurrency(report.optimisedMonthlyCost)}</p>
           </div>
 
           <p className="assumption-note">
