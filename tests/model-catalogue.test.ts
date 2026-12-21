@@ -17,6 +17,7 @@ import {
   MODEL_CATALOGUE,
 } from "../lib/models/catalogue";
 import { getModelTierForTask } from "../lib/models/task-tiers";
+import { signupSchema } from "../lib/validation/signup";
 
 const REQUIRED_PROVIDERS = [
   "OpenAI",
@@ -210,6 +211,18 @@ describe("saved report and lead validation", () => {
         lead: { email: "engineer@example.com" },
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("CTA signup validation", () => {
+  it("accepts the supported price-alert and capacity-call signups", () => {
+    expect(signupSchema.safeParse({ type: "price_alert", email: "a@b.com" }).success).toBe(true);
+    expect(signupSchema.safeParse({ type: "capacity_call", email: "a@b.com" }).success).toBe(true);
+  });
+
+  it("rejects unsupported signup types and invalid email", () => {
+    expect(signupSchema.safeParse({ type: "booking", email: "a@b.com" }).success).toBe(false);
+    expect(signupSchema.safeParse({ type: "price_alert", email: "bad" }).success).toBe(false);
   });
 });
 

@@ -28,6 +28,8 @@ export default function ResultsPanel({ report, workloadLines }: { report: CostRe
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [publicUrl, setPublicUrl] = useState("");
+  const [signupLoading, setSignupLoading] = useState<"price_alert" | "capacity_call" | null>(null);
+  const [signupMessage, setSignupMessage] = useState("");
 
   async function saveReport() {
     setSaving(true);
@@ -63,6 +65,34 @@ export default function ResultsPanel({ report, workloadLines }: { report: CostRe
       setSaveMessage("The report could not be saved. Check your connection and try again.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function requestSignup(type: "price_alert" | "capacity_call") {
+    setSignupMessage("");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setSignupMessage("Enter a valid work email above first.");
+      return;
+    }
+    setSignupLoading(type);
+    try {
+      const response = await fetch("/api/signups", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ type, email }),
+      });
+      const result = await response.json() as { success?: boolean; error?: string };
+      if (!response.ok || !result.success) {
+        setSignupMessage(result.error ?? "Your request could not be saved.");
+        return;
+      }
+      setSignupMessage(type === "price_alert"
+        ? "You’re signed up for Costwise price-drop updates."
+        : "Your Meterline capacity-call request is saved. The team can follow up by email.");
+    } catch {
+      setSignupMessage("Your request could not be saved. Check your connection and try again.");
+    } finally {
+      setSignupLoading(null);
     }
   }
 
@@ -163,7 +193,9 @@ export default function ResultsPanel({ report, workloadLines }: { report: CostRe
           <p>
             This setup has less than $50 in estimated monthly savings. Sign up to be told when provider prices move for your stack.
           </p>
-          <button type="button" className="secondary-button">Tell me when prices drop</button>
+          <button type="button" className="secondary-button" onClick={() => requestSignup("price_alert")} disabled={signupLoading !== null}>
+            {signupLoading === "price_alert" ? "Saving..." : "Tell me when prices drop"}
+          </button>
         </aside>
       ) : report.monthlySavings > 1000 ? (
         <aside className="high-savings-callout">
@@ -171,9 +203,12 @@ export default function ResultsPanel({ report, workloadLines }: { report: CostRe
             <p className="eyebrow">COSTWISE CAPACITY</p>
             <strong>Capture more of this $1,000+ monthly saving.</strong>
           </div>
-          <button type="button" className="primary-button compact">Book a capacity call</button>
+          <button type="button" className="primary-button compact" onClick={() => requestSignup("capacity_call")} disabled={signupLoading !== null}>
+            {signupLoading === "capacity_call" ? "Saving..." : "Request a Meterline capacity call"}
+          </button>
         </aside>
       ) : null}
+      {signupMessage ? <p className="save-status" role="status">{signupMessage}</p> : null}
 
       <div className="results-grid">
         <div className="line-results">

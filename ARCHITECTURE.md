@@ -10,6 +10,8 @@ flowchart TD
   Save -->|report| DB[(Supabase reports)]
   Save -->|email and private fields| Leads[(Supabase leads)]
   Save --> Mail[Resend optional]
+  Browser -->|price alert or capacity request| Signup[POST /api/signups]
+  Signup --> Signups[(Supabase signups)]
   Public[/r/id] --> DB
   Browser --> Public
 ```

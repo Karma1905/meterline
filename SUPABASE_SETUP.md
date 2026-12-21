@@ -14,7 +14,7 @@ SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 
 Do not expose `SUPABASE_SERVICE_ROLE_KEY` in a client component or `NEXT_PUBLIC_*` variable.
 
-The `meterline_reports` table stores public report JSON (including submitted workload lines) and a public UUID. The `meterline_leads` table stores email and optional company, role, and spend band data with no public read policy. The SQL also creates private rate-limit and daily-budget tables plus atomic RPC functions used by the intake and report endpoints.
+The `meterline_reports` table stores public report JSON (including submitted workload lines) and a public UUID. The `meterline_leads` table stores email and optional company, role, and spend band data with no public read policy. The `meterline_signups` table stores the email and type of price-alert and capacity-call requests, also with no public read policy. The SQL also creates private rate-limit and daily-budget tables plus atomic RPC functions used by the intake, report, and signup endpoints. A capacity-call signup records a request for Meterline follow-up; it does not create a calendar booking.
 
 ## Resend
 

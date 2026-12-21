@@ -16,11 +16,19 @@ create table if not exists public.meterline_leads (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.meterline_signups (
+  id uuid primary key default gen_random_uuid(),
+  email text not null,
+  signup_type text not null check (signup_type in ('price_alert', 'capacity_call')),
+  created_at timestamptz not null default now()
+);
+
 create index if not exists meterline_reports_public_id_idx
   on public.meterline_reports(public_id);
 
 alter table public.meterline_reports enable row level security;
 alter table public.meterline_leads enable row level security;
+alter table public.meterline_signups enable row level security;
 
 create policy "Public report records can be read"
   on public.meterline_reports
@@ -29,6 +37,12 @@ create policy "Public report records can be read"
 
 create policy "Leads require server access"
   on public.meterline_leads
+  for all
+  using (false)
+  with check (false);
+
+create policy "Signups require server access"
+  on public.meterline_signups
   for all
   using (false)
   with check (false);

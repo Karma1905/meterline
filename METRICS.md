@@ -12,7 +12,7 @@ Track **reviewed workload reports that reach a useful next step per month**. Cou
 
 ## Instrument first
 
-The current repository has no analytics instrumentation, so first add privacy-conscious server or product events for analyzer start, successful extraction, manual review, result render, save success/failure, share link open, and call CTA activation. Record event time, anonymous session ID, route, and outcome; avoid collecting workload text or lead details in analytics. Define retention and consent before production deployment. The current CTA buttons for price alerts and capacity calls are not connected, so their activation events must wait for the feature implementation to be verified.
+The current repository has no analytics instrumentation, so first add privacy-conscious server or product events for analyzer start, successful extraction, manual review, result render, save success/failure, share link open, and price-alert/capacity-call signup success or failure. These CTAs now persist email and signup type in Supabase, but they do not include analytics. Record event time, anonymous session ID, route, and outcome; avoid collecting workload text or lead details in analytics. Define retention and consent before production deployment.
 
 ## Direction-change threshold
 

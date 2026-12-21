@@ -40,7 +40,7 @@ Open http://localhost:3000. Manual analysis works without external service crede
 ## Decisions
 
 1. **Snapshot prices, not live prices:** the catalogue is versioned data in source code, so results are repeatable and do not depend on provider calls during calculation.
-2. **Supabase-backed abuse limits:** per-IP windows and the global daily intake budget use atomic database functions so limits coordinate across app instances; requests fail closed if this protection is unavailable.
+2. **Supabase-backed abuse limits and signups:** per-IP windows, the global daily intake budget, and price/capacity requests use Supabase so protections coordinate across app instances and CTA requests are persisted; requests fail closed if storage is unavailable.
 3. **CSS lever bars:** the results chart uses styled HTML bars, avoiding a chart dependency for four values.
 4. **Flat 30% routing assumption:** the engine routes 30% of eligible traffic to a small model as a documented estimate; it does not inspect request-level difficulty.
 5. **Supabase and Resend integrations:** Supabase stores report JSON and leads separately, while Resend sends an optional email; this keeps public report data separate from lead details.
