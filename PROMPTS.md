@@ -103,7 +103,7 @@ The implementation is in [lib/validation/workload.ts](lib/validation/workload.ts
 
 1. The server validates the description length between 10 and 2,000 characters.
 2. The route limits each IP to 10 extraction requests per minute.
-3. The route uses an eight-second provider timeout.
+3. The route uses a 30-second provider timeout.
 4. The provider response is stripped of optional Markdown fences and parsed with `JSON.parse`.
 5. Zod validates every field and line limit.
 6. Model IDs are checked against the model catalogue.
@@ -117,10 +117,10 @@ The UI keeps the manual workload editor available in every fallback state.
 - `LLM_PROVIDER_API_KEY` is server-only.
 - `LLM_DAILY_SPEND_CAP_USD` defaults to 5.
 - The server atomically reserves estimated token spend against a global daily cap and also uses a persistent IP-level request limit.
-- Provider billing has the final hard stop: configure a provider-side daily or monthly spending limit before deployment.
+- Configure a provider-side daily spending limit of no more than $5 before enabling intake. The Supabase reservation is an estimate and cannot guarantee the provider's billed amount stays under the cap.
 - The route requests at most 4,096 output tokens per call.
-- The model call is bounded by an eight-second timeout.
-- Input-token estimation uses twice the prompt character count; configured input/output rates default to $5/$15 per million tokens. Returned prompt/completion usage settles a reservation to reported token counts; without usage data, the conservative full reservation remains charged. The global budget is stored by day in Supabase. The final cost guarantee depends on provider billing controls in the provider console; the server-side estimate is an application guard, not a replacement for provider billing limits.
+- The model call is bounded by a 30-second timeout.
+- Input-token estimation uses twice the prompt character count; configured input/output rates default to $5/$15 per million tokens. Returned prompt/completion usage settles a reservation to reported token counts; without usage data, the conservative full reservation remains charged. The global budget is stored by day in Supabase. This reservation is only an application estimate, not a hard billing guarantee.
 
 ## What was tried
 

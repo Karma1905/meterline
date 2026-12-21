@@ -48,7 +48,7 @@
 **Shipped today:** Added Supabase-backed reports and protection, Resend email, public report and Open Graph/Twitter routes, signup persistence, exact cost-lever fixes, the Costwise rename, and assignment documentation.
 **Learned:** Dynamic public report IDs require request-time rendering and cannot be fully prerendered as build-known data. Supabase RPC protection is safer than process-local counters across multiple app instances.
 **Stuck on:** Next.js 16 initially rejected `/r/[id]` during prerendering. I set `instant = false` on the public page and removed that unsupported config from the special social image files. I also corrected cache-write and marginal-lever identities through exact tests.
-**Tomorrow:** Conduct real customer interviews, capture three screenshots, record a demo, configure production secrets, and deploy.
+**Now complete:** Captured the landing, workload-review, and results screenshots; recorded `demo.webm`; and added the deployed app URL to the README. Production LLM/Supabase/Resend configuration still needs a live end-to-end check, and the three real customer conversations remain outstanding.
 
 ## Observable assumptions
 

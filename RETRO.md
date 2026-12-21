@@ -28,12 +28,12 @@ This changed my workflow: I now treat tests and CI as acceptance gates, inspect 
 
 ## 5. Self-rating
 
-**Discipline: 7/10.** The project has Conventional Commit history, a build log, CI, and verification, but it has missing real-world customer evidence, screenshots, deployment, and a few no-work days.
+**Discipline: 7/10.** The project has Conventional Commit history, a build log, CI, screenshots, a demo, and a deployed URL, with two no-work days recorded honestly. The assignment evidence is not complete: there are no real customer conversations yet, the recorded Lighthouse performance score is below target, and only four distinct commit dates appear in the documented six-day window.
 
-**Code quality: 8/10.** Typed schemas, pure cost functions, route validation, and 25 focused tests give the main implementation a clear structure. The remaining weak point is external service setup and integration verification because Supabase and Resend require real credentials.
+**Code quality: 8/10.** Typed schemas, pure cost functions, route validation, and 38 passing tests give the main implementation a clear structure. The remaining weak point is external service setup and integration verification because Supabase and Resend require production credentials and live checks.
 
 **Design sense: 7/10.** The interface is responsive and visually consistent, with a clear report-first structure. It could be stronger with real product screenshots, stronger empty states, and a more polished public report page.
 
 **Problem-solving: 8/10.** I identified and fixed framework, cost arithmetic, CI, route prerendering, and protection failures. I used focused tests and builds to distinguish real defects from assumptions.
 
-**Product thinking: 6/10.** The pricing and lead loops are implemented, but real customer conversations, conversion metrics, and deployment evidence are not complete. The strongest area is the separation of AI extraction from deterministic calculations; the weakest area is entrepreneurial evidence. The next step is to conduct three real interviews and replace proposed GTM and unit-economy numbers with measured data.
+**Product thinking: 6/10.** The pricing and lead loops are implemented, and the app has a deployed URL, but real customer conversations and conversion metrics are not complete. The strongest area is the separation of AI extraction from deterministic calculations; the weakest area is entrepreneurial evidence. The next step is to conduct three real interviews and replace proposed GTM and unit-economy numbers with measured data.
